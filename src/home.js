@@ -26,7 +26,7 @@ const products=[
 document.getElementById("prods").innerHTML=products.map((p,i)=>{
   const rows=[
     `<div class="row"><h4>What it is</h4><p>${p.what}</p></div>`,
-    `<div class="row"><h4>${p.removes?"How to use":"Where it's used"}</h4><p>${p.how}${p.caution?` <b>${p.caution}</b>`:""}</p></div>`,
+    `<div class="row mhide"><h4>${p.removes?"How to use":"Where it's used"}</h4><p>${p.how}${p.caution?` <b>${p.caution}</b>`:""}</p></div>`,
     p.removes
       ? `<div class="row mhide"><h4>Safely removes</h4><div class="chips">${p.removes.map(r=>`<span>${r}</span>`).join("")}</div></div>`
       : `<div class="row mhide"><h4>Also in the ${p.line} line</h4><div class="chips">${p.family.map(r=>`<span>${r}</span>`).join("")}</div></div>`,
