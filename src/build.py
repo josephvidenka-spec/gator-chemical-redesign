@@ -168,12 +168,21 @@ def mailform(subject, fields, button, note=""):
   <p class="sent mail" hidden>Your email app should have opened with the message ready to send. If it didn't, email us at <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="{TEL}">{PHONE}</a>.</p>
 </form>'''
 
+# small studio-shot thumbnails for products that have a photo on Gator's site: name -> (image, link or "")
+THUMBS = {"s32": ("s32", "s32-spot-stain-remover.html"), "opalplus": ("opal", "index.html#prod-opal"), "duo25": ("duo", "index.html#prod-duo"),
+          "sd25": ("sd25", ""), "dcs100n": ("dcs100n", "covid-products.html#dcs100n"), "dcs200n": ("dcs200n", "covid-products.html#dcs200n")}
+def thumb(name):
+    t = THUMBS.get(re.sub(r"[^a-z0-9]", "", name.lower()))
+    if not t: return ""
+    img = f'<img src="assets/thumbs/{t[0]}.jpg" alt="{e(name)}" width="60" height="80" loading="lazy">'
+    return f'<a class="pthumb" href="{t[1]}" title="See {e(name)}">{img}</a>' if t[1] else f'<span class="pthumb">{img}</span>'
 def product_list(items, list_id):
     lis = []
     for it in items:
         txt = it["name"] + " " + it["desc"]
         d = f"<span>{e(it['desc'])}</span>" if it["desc"] else ""
-        lis.append(f'<li data-text="{e(txt)}"><div><b>{e(it["name"])}</b>{d}</div><a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></li>')
+        th = thumb(it["name"])
+        lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt"><b>{e(it["name"])}</b>{d}</div><a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></li>')
     return (f'<div class="pfilter"><input type="search" placeholder="Search {len(items)} products…" aria-label="Search products" data-filter="#{list_id}" data-count="#{list_id}-c"><span class="sds-count" id="{list_id}-c"></span></div>'
             f'<ul class="plist" id="{list_id}">{"".join(lis)}</ul>')
 

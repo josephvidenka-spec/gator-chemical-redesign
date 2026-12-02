@@ -342,6 +342,12 @@ footer .fbase{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
 .chips.cv{margin-top:16px}.chips.cv span{--liq:#39d98a}
 .row p a{color:var(--blue-hi)}
 @media(max-width:760px){.cvcard{grid-template-columns:1fr;gap:20px}.cvcard figure{max-width:300px}.cvfacts{grid-template-columns:1fr 1fr}}
+/* product thumbnails */
+.plist li.has-thumb{padding:8px 16px 8px 8px;border-color:#24323b}
+.pthumb{flex:none;display:block;width:60px;height:80px;border-radius:10px;overflow:hidden;background:#000}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+a.pthumb:hover img{transform:scale(1.08)}
+.plist li .ptxt{flex:1;min-width:0}
 </style>
 </head>
 <body class="pg-404">
