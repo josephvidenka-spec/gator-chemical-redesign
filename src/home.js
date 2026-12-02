@@ -19,7 +19,7 @@ const products=[
   {id:"dcs",page:"housekeeping.html",lineName:"Housekeeping",sdsName:"DCS 100N",name:"DCS-100N",type:"Germicidal Detergent & Deodorant",line:"Housekeeping",liq:"#2fcf6a",
    tag:"EPA approved. Available for purchase in gallons.",
    what:"Antibacterial multi-purpose cleaner, germicidal detergent & deodorant.",
-   how:"Effective against SARS-CoV-2, which causes COVID-19, on hard porous surfaces (SARS-related coronavirus).",
+   how:"EPA approved disinfectant that kills SARS-CoV-2, which causes COVID-19, on hard non-porous surfaces in just 60 seconds when used according to disinfection directions. <a href=\"covid-products.html\">See all COVID-effective products →</a>",
    family:["DCS-200N: Germicidal Detergent & Deodorant","Dual: Disinfectant & Deodorant Aerosol","Nature's Way: Hydrogen Peroxide Based Cleaner","Green AP: All Purpose Cleaner"]}
 ];
 

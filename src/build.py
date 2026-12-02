@@ -46,7 +46,7 @@ COVID_PDF = "5ed53d_71d39f73cb854447992cfdeef14aa1c3.pdf"
 def pdf(name, file): return f'<a href="{F}{file}" {NEW}>{e(name)}<em>PDF</em></a>'
 
 MENU = [  # (label, href, key, children)
-    ("Products", "our-products.html", "products", [("Laundry", "laundry.html"), ("Housekeeping", "housekeeping.html"), ("Kitchen", "kitchen.html"), ("Floor Care", "floor-care.html"), ("S-32 Spot & Stain Remover", "s32-spot-stain-remover.html")]),
+    ("Products", "our-products.html", "products", [("Laundry", "laundry.html"), ("Housekeeping", "housekeeping.html"), ("Kitchen", "kitchen.html"), ("Floor Care", "floor-care.html"), ("S-32 Spot & Stain Remover", "s32-spot-stain-remover.html"), ("COVID-Effective Products", "covid-products.html")]),
     ("Literature", "literature.html", "literature", [pdf(n, f) for n, f, _ in LIT[:4]] + [("COVID Products", "covid-products.html")]),
     ("SDS", "sds.html", "sds", None),
     ("Private Label", "private-label-co.html", "private", [("Expertise", "private-label-co.html#expertise"), ("Services", "private-label-co.html#services"), ("FAQs", "private-label-co.html#faqs"), ("Request Consult", "private-label-co.html#consult")]),
@@ -242,10 +242,27 @@ docs += f'<a class="doc" href="covid-products.html"><b>COVID Products</b><span>P
 page("literature", "Literature", "Gator Chemical product literature, product maps and linecards, available as PDF downloads.", "literature",
      phead("Literature", "Gator Chemical Literature", "Please click the link below for details of that product. Each document opens as a PDF.", [("Literature", "literature.html")])
      + section(f'<div class="doc-grid">{docs}</div><p class="fine">Looking for a Safety Data Sheet? <a href="sds.html">Search all SDS →</a></p>') + CONTACT_CTA)
-page("covid-products", "COVID Effective Products", "Gator Chemical Company manufactures 3 products that eliminate COVID-19 on hard non-porous surfaces.", "literature",
-     phead("Literature", "COVID Effective Products", "Gator Chemical Company manufactures 3 products that eliminate COVID-19 on hard non-porous surfaces.", [("Literature", "literature.html"), ("COVID Products", "covid-products.html")],
-           f'<div class="btnrow"><a class="btn pri" href="{F}{COVID_PDF}" {NEW}>Learn more (PDF) ↗</a><a class="btn ghost" href="sds.html">Safety Data Sheets</a></div>')
-     + section(featured(["dcs"]) + '<p class="fine">DCS-100N is effective against SARS-CoV-2, which causes COVID-19, on hard porous surfaces (SARS-related coronavirus). See the PDF above for the full list of COVID-effective products.</p>', cls="tight") + CONTACT_CTA)
+COVID = [  # from Gator Chemical's "COVID-Effective Products" sheet
+    ("nac", "NAC Disinfectant", "EPA Reg. No. 1839-83-12661", "Quarts or gallons", None,
+     "NAC is designed for use where housekeeping is a prime importance. When used as directed, this powerful, ready-to-use formula will clean and disinfect hard, non-porous surfaces such as walls, sink tops, furniture, telephones, shower stalls, bathtubs, hampers, cabinets, and bedsprings. In addition, NAC will deodorize those areas that are generally hard to keep fresh smelling such as garbage storage areas, empty garbage bins and cans, basements, and restrooms."),
+    ("dcs100n", "DCS-100N", "EPA Reg. No. 1839-166-12661", "1, 2.5, 5, 15 and 55 gallons", "DCS 100N",
+     "A multi-purpose, pH neutral, germicidal detergent and deodorant. Effective in 400 ppm hard water with the presence of 5% organic soil load. Its no-rinse formula makes it safe for all hard floor surfaces. For use on hard, non-porous surfaces such as floors, walls, metal surfaces, porcelain, and plastic."),
+    ("dcs200n", "DCS-200N", "EPA Reg. No. 1839-169-12661", "1, 2.5, 5, 15 and 55 gallons", "DCS 200N",
+     "A multi-purpose, pH neutral, germicidal detergent and deodorant. Effective in 400 ppm hard water with the presence of 5% organic soil load. Its no-rinse formula makes it safe for all hard floor surfaces. For use on hard, non-porous surfaces such as floors, walls, metal surfaces, porcelain, and plastic."),
+]
+KILLS = ["Pseudomonacidal", "Staphylocidal", "Salmonellacidal", "Bactericidal", "Fungicidal", "Mildewstat", "Virucidal"]
+def covid_card(k, name, reg, sizes, sds, desc):
+    sdsbtn = f'<a class="btn ghost" data-sds="{sds}">{e(name)} SDS (PDF) ↗</a>' if sds else '<a class="btn ghost" href="sds.html?q=NAC">Find the NAC SDS →</a>'
+    chips = f'<div class="chips cv">{"".join(f"<span>{c}</span>" for c in KILLS)}</div>' if k.startswith("dcs") else ""
+    return f'''<article class="cvcard" id="{k}"><figure><img src="assets/covid/{k}.jpg" alt="{e(name)} bottle" loading="lazy"></figure>
+<div><div class="eyebrow">EPA approved disinfectant</div><h2>{e(name)}</h2>
+<dl class="cvfacts"><div><dt>Kills SARS-CoV-2</dt><dd>In just 60 seconds*</dd></div><div><dt>EPA registration</dt><dd>{reg.replace("EPA Reg. No. ", "")}</dd></div><div><dt>Sizes</dt><dd>{sizes}</dd></div></dl>
+<p class="lede">{e(desc)}</p>{chips}<div class="btnrow">{sdsbtn}<a class="btn ghost" href="contact-us.html#form">Ask about pricing</a></div></div></article>'''
+page("covid-products", "COVID Effective Products", "Gator Chemical produces 3 EPA approved disinfectants effective against COVID-19: NAC Disinfectant, DCS-100N and DCS-200N kill SARS-CoV-2 on hard non-porous surfaces in 60 seconds.", "literature",
+     phead("COVID-effective products", "COVID Effective Products", "Gator Chemical Company currently produces 3 EPA approved disinfectants effective against COVID-19. NAC Disinfectant, DCS-100N, and DCS-200N kill SARS-CoV-2, which causes COVID-19**, on hard non-porous surfaces in just 60 seconds.*", [("Literature", "literature.html"), ("COVID Products", "covid-products.html")],
+           f'<div class="btnrow"><a class="btn pri" href="#nac">See the 3 products</a><a class="btn ghost" href="{F}{COVID_PDF}" {NEW}>Download the product sheet (PDF) ↗</a></div>')
+     + section("".join(covid_card(*c) for c in COVID) + '<p class="fine">*When used according to disinfection directions. **SARS-Related Coronavirus 2. Always read and follow the product label and Safety Data Sheet.</p>', cls="tight")
+     + CONTACT_CTA)
 
 # ---------------------------------------------------------------- SDS
 page("sds", "Safety Data Sheets", "Download Safety Data Sheets (SDS) for every Gator Chemical product.", "sds",
