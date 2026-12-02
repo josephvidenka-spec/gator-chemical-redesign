@@ -15,7 +15,10 @@ ROOT = os.path.dirname(SRC)
 F = "https://www.gatorchemical.com/_files/ugd/"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeeCgfqGlB_LKS8SyM5Wv5TJw0bgS9M9l3Zmou4RweK7MrPBQ/viewform"
 # The live address of the site, used for search engines and link previews.
-SITE_URL = "https://www.gatorchemical.com"
+# While the site is a preview, PREVIEW = True keeps every page out of Google.
+# At launch: set SITE_URL = "https://www.gatorchemical.com" and PREVIEW = False, then rebuild.
+SITE_URL = "https://gator-chemical-redesign.netlify.app"
+PREVIEW = True
 EMAIL = "custserv@gatorchemical.com"
 PHONE, TEL = "1-800-224-9199", "tel:+18002249199"
 NEW = 'target="_blank" rel="noopener"'
@@ -92,7 +95,7 @@ def page(slug, title, desc, active, body, extra_js="", head_extra="", index=True
     full = "Gator Chemical | Commercial Cleaning Chemicals, Sarasota FL" if slug == "index" else f"{title} | Gator Chemical"
     url = SITE_URL + ("/" if slug == "index" else f"/{slug}")
     if index: PAGES.append(url)
-    robots = "" if index else '<meta name="robots" content="noindex">\n'
+    robots = "" if (index and not PREVIEW) else '<meta name="robots" content="noindex">\n'
     seo = f'''{robots}<link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gator Chemical">

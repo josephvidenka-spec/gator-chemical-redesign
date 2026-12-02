@@ -3,4 +3,4 @@ Disallow: /media/
 Disallow: /src/
 Disallow: /index-preview
 
-Sitemap: https://www.gatorchemical.com/sitemap.xml
+Sitemap: https://gator-chemical-redesign.netlify.app/sitemap.xml
