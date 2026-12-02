@@ -447,7 +447,7 @@ const secs=[...document.querySelectorAll(".prod")].map(el=>{
 function load(s){
   if(s.loaded||!s.n) return; s.loaded=true;
   for(let i=0;i<s.n;i++){const im=new Image();im.decoding="async";im.src=`frames/${s.id}/${String(i+1).padStart(3,"0")}.jpg`;
-    im.onload=()=>{s.imgs[i]=im; if(i===0) draw(s,0,true)};}
+    im.onload=()=>{s.imgs[i]=im; s.last=-1; schedule()};}
 }
 function draw(s,f,force){
   if(f===s.last&&!force) return;
@@ -473,7 +473,8 @@ function update(){
   }
 }
 let ticking=false;
-addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{update();ticking=false})}},{passive:true});
+function schedule(){if(!ticking){ticking=true;requestAnimationFrame(()=>{update();ticking=false})}}
+addEventListener("scroll",schedule,{passive:true});
 addEventListener("resize",update);update();
 </script>
 </body>

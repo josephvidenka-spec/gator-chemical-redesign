@@ -7,7 +7,7 @@ A redesign concept for gatorchemical.com, using the company's own product inform
 - Searchable list of all 120 Safety Data Sheets, literature PDFs, dishmachine spec sheets, and Private Label and Dishmachine FAQs.
 
 ## View it
-Open `index.html` in a browser. PDFs, the installation form and the contact form link to Gator Chemical's live site, so they need an internet connection.
+Open `gator-chemical.html` (one self-contained file that works anywhere, including phones) or `index.html` (needs the `assets/` and `frames/` folders next to it). PDFs, the installation form and the contact form link to Gator Chemical's live site, so they need an internet connection.
 
 ## Notes
 - Small print on the generated bottle labels (such as ingredient percentages) was made up by the image generator and is not real product data.
