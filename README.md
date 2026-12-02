@@ -42,5 +42,5 @@ Every page has its own title, description and link-preview image (`assets/og-ima
 
 ## Notes
 - PDFs (SDS, literature, spec sheets) link to Gator Chemical's current file host, so they need an internet connection.
-- The dish machine spin-and-disassemble animations (AF-3-DS, 5AG-S, ADC-44) were generated with Higgsfield from Gator's machine photos. The outsides match the real machines; the internal parts shown in the exploded views are the generator's interpretation, not factory drawings.
+- The dish machine spin-and-disassemble animations (all six: AF-3-DS, 5AG-S, ADC-44, ET Glass, ET Plate, HT-25) were generated with Higgsfield from Gator's machine photos. The outsides match the real machines; the internal parts shown in the exploded views are the generator's interpretation, not factory drawings.
 - Bottle images and animations were generated with Higgsfield from Gator's product photos. Small print on the generated labels (such as ingredient percentages) was made up by the image generator and is not real product data.
