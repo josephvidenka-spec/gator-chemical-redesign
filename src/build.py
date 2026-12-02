@@ -272,6 +272,27 @@ DISH_FAQ = [
  ("Where do you provide service?", "We serve operations throughout Florida, including Tampa, Sarasota, Miami, Jacksonville, Naples, Fort Myers, and more — as well as parts of Georgia, the Southeast, and the Caribbean."),
  ("How do I get started?", "You can request a quote or fill out an installation request form right on this page. Someone from our team will follow up to assess your volume, space, and needs before recommending the right equipment."),
 ]
+ANIM = [("af3ds", 0), ("5ags", 1), ("adc44", 2)]  # (frames folder, index in MACH)
+DSTILL = {k: uri(f"{ROOT}/assets/dish/{k}.jpg", (900, 900)) for k, _ in ANIM}
+DCOUNT = {k: len(glob.glob(f"{ROOT}/frames/{k}/*.jpg")) for k, _ in ANIM}
+def machine_stage(k, i, n):
+    m, t, f = MACH[i]
+    rows = "".join([
+        f'<div class="row"><h4>Model</h4><p>American Dish Service {m} · {t}. NSF-certified commercial dishwashing equipment.</p></div>',
+        '<div class="row mhide"><h4>Included with Gator Chemical</h4><p>Expert installation, on-going support, and a full suite of warewashing chemicals and sanitation packages: high-performance detergent, rinse additive, and sanitizer, matched specifically to your machine type and water conditions.</p></div>',
+        '<div class="row"><h4>Ways to get it</h4><div class="chips"><span>Rent</span><span>Purchase</span><span>Lease to own</span></div></div>',
+        f'<div class="row"><h4>Specifications</h4><p><a href="{F}{f}" {NEW}>Full {m} spec sheet (PDF) ↗</a></p></div>',
+        f'<div class="row"><div class="btnrow" style="margin-top:4px"><a class="btn pri" href="#quote">Request a quote</a><a class="btn ghost" href="{FORM}" {NEW}>Request an install ↗</a></div></div>'])
+    return f'''<div class="prod long" id="m-{k}" data-id="{k}" data-vp=".7" data-reveal=".55" style="--liq:#8fb6d0"><div class="stage"><div class="glow"></div>
+  <div class="cwrap sq"><img class="poster" src="{DSTILL[k]}" alt="American Dish Service {m} {t}"><canvas width="800" height="800"></canvas></div>
+  <div class="info"><div class="counter"><b>0{n}</b> / 03 · American Dish Service</div><h3>{m}</h3><div class="type">{t}</div>
+    <div class="hint"><i></i>Keep scrolling to spin it and take it apart</div><div class="rows">{rows}</div></div>
+  <div class="bar"><span></span></div></div></div>'''
+others = "".join(f'<div class="card machine"><small>American Dish Service</small><h3>{m}</h3><p>{t}</p><a href="{F}{f}" {NEW}>Full spec sheet (PDF) ↗</a></div>' for m, t, f in MACH[3:])
+DISH_MACHINES = (section('<div class="eyebrow">Dishmachines</div><h2>Durable, certified, commercial dishwashing equipment</h2><p class="lede">Scroll to spin each machine and see it come apart, down to the screws.</p>', "machines", "tight")
+    + "".join(machine_stage(k, i, n + 1) for n, (k, i) in enumerate(ANIM))
+    + section('<h2>More dishmachines</h2><div class="grid3">' + others + "</div>", cls="tight"))
+DISH_JS = "const FRAMES=" + json.dumps(DCOUNT) + ";\n" + open(f"{SRC}/scrub.js").read()
 page("dish-machines-dish-washers", "Commercial Dish Machines", "NSF-certified commercial dish machines to rent, lease or purchase, bundled with Gator Chemical warewashing chemicals, expert installation and ongoing service.", "dish",
      phead("Commercial dish machines", "Complete Solutions: Commercial Dishwashing Machines &amp; Warewashing Bundles", "Finding the right commercial dishwasher for your operation is about more than just the machine. At Gator Chemical, in conjunction with our distributors, we pair NSF-certified warewashing equipment with our professional-grade chemical programs, expert installation, and ongoing service support — so you're not just buying a dish machine; you're getting a complete solution. Whether you need to rent, lease, or purchase outright, we'll match you with the right equipment for your kitchen's volume and workflow.", [("Dishmachines", "dish-machines-dish-washers.html")],
            f'<div class="btnrow"><a class="btn pri" href="#quote">Request a quote</a><a class="btn ghost" href="{FORM}" {NEW}>Request an install ↗</a><a class="btn ghost" href="{F}8def6c_dd4bc85a52104a22825f7ea9d39834fc.pdf" {NEW}>Lease to Own application (PDF) ↗</a></div>')
@@ -282,12 +303,12 @@ page("dish-machines-dish-washers", "Commercial Dish Machines", "NSF-certified co
      + section('''<div class="eyebrow">What's included</div><h2>Your machine and your chemistry from one accountable source</h2><p class="lede">Our dish machine rentals come with expert installation, on-going support, and a full suite of warewashing chemicals and sanitation packages tailored for your needs. Unlike equipment-only vendors, Gator Chemical is a manufacturer, which means your machine and your chemistry come from a single, accountable source with 50 years of experience in commercial cleaning.</p>
 <p class="lede">Gator Chemical Commercial Dishmachine &amp; Chemical packages include everything needed for a complete warewashing system: high-performance detergent, rinse additive, and sanitizer — matched specifically to your machine type and water conditions. No sourcing products separately. No guessing on compatibility.</p>
 <div class="grid3"><div class="card"><h3>Ongoing Support</h3><p>Enjoy continuous service support from our dedicated team, ensuring your equipment runs smoothly and efficiently at all times.</p></div><div class="card"><h3>Managed Solutions</h3><p>With Gator Chemical, you receive more than just equipment; you gain a comprehensive solution that simplifies your operations.</p></div><div class="card"><h3>Chemical Program</h3><p>Access our specialized warewashing chemical program, designed to enhance cleaning performance and maintain equipment longevity.</p></div></div>''')
-     + section('<div class="eyebrow">Dishmachines</div><h2>Durable, certified, commercial dishwashing equipment</h2><div class="grid3">' + "".join(f'<div class="card machine"><small>American Dish Service</small><h3>{m}</h3><p>{t}</p><a href="{F}{f}" {NEW}>Full spec sheet (PDF) ↗</a></div>' for m, t, f in MACH) + "</div>", "machines")
+     + DISH_MACHINES
      + section(f'<div class="split"><div><div class="eyebrow">Professional installations</div><h2>Dishwashing machines &amp; dispensers</h2><p class="lede">Ready to put your dishwasher to use? Request a professional installation.</p><div class="btnrow"><a class="btn pri" href="{FORM}" {NEW}>Request an install ↗</a></div></div><div><h2>Dishmachine FAQs</h2>{faq(DISH_FAQ)}</div></div>')
      + section('<div class="split"><div><div class="eyebrow">Request a quote</div><h2>Find the right dish machine and sanitizer package</h2><p class="lede">Contact us to find the right commercial dishwashing machine and sanitizer package for your kitchen. Someone from our team will follow up to assess your volume, space, and needs before recommending the right equipment.</p></div>'
                + mailform("Dish machine quote request", [("name", "Name", "text", True), ("company", "Business name", "text", True), ("email", "Email", "email", True), ("phone", "Phone", "tel", True),
                    ("option", "Interested in", "select", True, ["Rent", "Purchase", "Lease to own", "Not sure yet"]), ("type", "Operation type", "select", False, ["Restaurant", "Hotel", "Cafeteria", "Healthcare facility", "School", "Other food service"]),
-                   ("city", "City / State", "text", False), ("message", "Volume, space or anything else we should know", "textarea", False)], "Request a quote") + "</div>", "quote"))
+                   ("city", "City / State", "text", False), ("message", "Volume, space or anything else we should know", "textarea", False)], "Request a quote") + "</div>", "quote"), extra_js=DISH_JS)
 
 # ---------------------------------------------------------------- contact
 FL = "Sarasota, Destin, Ocala, Tampa, St Petersburg, Gainesville, Orlando, Miami, Naples, Ft Lauderdale, Ft Myers, Daytona Beach, Jacksonville, Tallahassee, Key West, Pensacola, Panama City"
@@ -323,7 +344,7 @@ page("terms-of-use", "Terms of Use", "Terms of use for the Gator Chemical websit
 # ---------------------------------------------------------------- home
 HOME = open(f"{SRC}/home.html").read().replace("{STILL_s32}", STILL["s32"]).replace("{STILL_opal}", STILL["opal"]).replace("{STILL_duo}", STILL["duo"]).replace("{STILL_dcs}", STILL["dcs"]).replace("{FORM}", FORM)
 HOME = HOME.replace("{LINE_CARDS}", cards)
-HOME_JS = open(f"{SRC}/home.js").read()
+HOME_JS = open(f"{SRC}/home.js").read() + "\n" + open(f"{SRC}/scrub.js").read()
 counts = {p: len(glob.glob(f"{ROOT}/frames/{p}/*.jpg")) for p in ["s32", "opal", "duo", "dcs"]}
 stills_js = "const STILLS=" + json.dumps(STILL) + ";\n"
 desc = "Gator Chemical, Sarasota FL: manufacturer of commercial cleaning chemicals since 1975 for food service, hospitality, healthcare and institutional markets. EPA-registered facility."

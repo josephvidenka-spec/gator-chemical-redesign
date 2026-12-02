@@ -289,6 +289,9 @@ footer .fbase{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
 .lineup a{display:block}
 .lede+.lede{margin-top:14px}
 .form>*{min-width:0}.fld input,.fld select,.fld textarea{width:100%;min-width:0}
+.prod.long{height:600vh}
+.cwrap.sq{aspect-ratio:1/1}
+@media(max-width:860px){.prod.long{height:480vh}.cwrap.sq{height:42svh}}
 </style>
 </head>
 <body class="pg-index">
@@ -510,12 +513,15 @@ document.getElementById("prods").innerHTML=products.map((p,i)=>{
   </div></div>`;
 }).join("");
 
-/* scroll-scrubbed frame sequences */
+
+/* Scroll-scrubbed frame sequences, shared by the home page and the Dishmachines page.
+   Each .prod section: data-id (folder in frames/), optional data-vp (share of the scroll that plays the video, default .62)
+   and data-reveal (scroll point where the info rows start appearing, default .42). FRAMES (+ optional FRAMEDATA) come from build.py. */
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const secs=[...document.querySelectorAll(".prod")].map(el=>{
   const id=el.dataset.id, n=FRAMES[id]||0;
   return {el,id,n,cv:el.querySelector("canvas"),ctx:el.querySelector("canvas").getContext("2d"),
-    poster:el.querySelector(".poster"),imgs:new Array(n),loaded:false,last:-1,rows:[...el.querySelectorAll(".row")],hint:el.querySelector(".hint")};
+    poster:el.querySelector(".poster"),vpEnd:+(el.dataset.vp||.62),revStart:+(el.dataset.reveal||.42),imgs:new Array(n),loaded:false,last:-1,rows:[...el.querySelectorAll(".row")],hint:el.querySelector(".hint")};
 });
 function load(s){
   if(s.loaded||!s.n) return; s.loaded=true;
@@ -536,12 +542,12 @@ function update(){
     const r=s.el.getBoundingClientRect();
     if(r.bottom<0||r.top>vh) continue;
     const p=clamp(-r.top/(r.height-vh));
-    const vp=clamp(p/.62);                       // video plays over first 62% of the scroll
+    const vp=clamp(p/s.vpEnd);                   // video plays over the first part of the scroll
     if(s.n) draw(s,Math.round(vp*(s.n-1)));
-    const reveal=clamp((p-.42)/.5);
+    const reveal=clamp((p-s.revStart)/(.92-s.revStart));
     s.el.style.setProperty("--p",p);
     s.el.style.setProperty("--burst",clamp((vp-.2)*2.5).toFixed(2));
-    s.hint.style.opacity=1-clamp(p*6);
+    if(s.hint) s.hint.style.opacity=1-clamp(p*6);
     s.rows.forEach((row,i,all)=>row.classList.toggle("on",reveal>(i/all.length)*.85+.02));
   }
 }
