@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = {
     "s32": (18, 720, 960, None), "opal": (18, 720, 960, 3.4), "duo": (18, 720, 960, None), "dcs": (18, 720, 960, None),
     "af3ds": (12, 800, 800, None), "5ags": (12, 800, 800, None), "adc44": (12, 800, 800, None),
+    "etglass": (12, 800, 800, None), "etplate": (12, 800, 800, None), "ht25": (12, 800, 800, None),
 }
 for name in (sys.argv[1:] or CFG):
     src = f"{ROOT}/media/{name}.mp4"

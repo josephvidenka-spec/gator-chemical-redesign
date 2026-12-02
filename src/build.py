@@ -297,7 +297,7 @@ DISH_FAQ = [
  ("Where do you provide service?", "We serve operations throughout Florida, including Tampa, Sarasota, Miami, Jacksonville, Naples, Fort Myers, and more — as well as parts of Georgia, the Southeast, and the Caribbean."),
  ("How do I get started?", "You can request a quote or fill out an installation request form right on this page. Someone from our team will follow up to assess your volume, space, and needs before recommending the right equipment."),
 ]
-ANIM = [("af3ds", 0), ("5ags", 1), ("adc44", 2)]  # (frames folder, index in MACH)
+ANIM = [("af3ds", 0), ("5ags", 1), ("adc44", 2), ("etglass", 3), ("etplate", 4), ("ht25", 5)]  # (frames folder, index in MACH)
 DSTILL = {k: uri(f"{ROOT}/assets/dish/{k}.jpg", (900, 900)) for k, _ in ANIM}
 DCOUNT = {k: len(glob.glob(f"{ROOT}/frames/{k}/*.jpg")) for k, _ in ANIM}
 def machine_stage(k, i, n):
@@ -310,13 +310,12 @@ def machine_stage(k, i, n):
         f'<div class="row"><div class="btnrow" style="margin-top:4px"><a class="btn pri" href="#quote">Request a quote</a><a class="btn ghost" href="{FORM}" {NEW}>Request an install ↗</a></div></div>'])
     return f'''<div class="prod long" id="m-{k}" data-id="{k}" data-vp=".7" data-reveal=".55" style="--liq:#8fb6d0"><div class="stage"><div class="glow"></div>
   <div class="cwrap sq"><img class="poster" src="{DSTILL[k]}" alt="American Dish Service {m} {t}"><canvas width="800" height="800"></canvas></div>
-  <div class="info"><div class="counter"><b>0{n}</b> / 03 · American Dish Service</div><h3>{m}</h3><div class="type">{t}</div>
+  <div class="info"><div class="counter"><b>0{n}</b> / {len(ANIM):02d} · American Dish Service</div><h3>{m}</h3><div class="type">{t}</div>
     <div class="hint"><i></i>Keep scrolling to spin it and take it apart</div><div class="rows">{rows}</div></div>
   <div class="bar"><span></span></div></div></div>'''
 others = "".join(f'<div class="card machine"><small>American Dish Service</small><h3>{m}</h3><p>{t}</p><a href="{F}{f}" {NEW}>Full spec sheet (PDF) ↗</a></div>' for m, t, f in MACH[3:])
 DISH_MACHINES = (section('<div class="eyebrow">Dishmachines</div><h2>Durable, certified, commercial dishwashing equipment</h2><p class="lede">Scroll to spin each machine and see it come apart, down to the screws.</p>', "machines", "tight")
-    + "".join(machine_stage(k, i, n + 1) for n, (k, i) in enumerate(ANIM))
-    + section('<h2>More dishmachines</h2><div class="grid3">' + others + "</div>", cls="tight"))
+    + "".join(machine_stage(k, i, n + 1) for n, (k, i) in enumerate(ANIM)))
 DISH_JS = "const FRAMES=" + json.dumps(DCOUNT) + ";\n" + open(f"{SRC}/scrub.js").read()
 page("dish-machines-dish-washers", "Commercial Dish Machines", "NSF-certified commercial dish machines to rent, lease or purchase, bundled with Gator Chemical warewashing chemicals, expert installation and ongoing service.", "dish",
      phead("Commercial dish machines", "Complete Solutions: Commercial Dishwashing Machines &amp; Warewashing Bundles", "Finding the right commercial dishwasher for your operation is about more than just the machine. At Gator Chemical, in conjunction with our distributors, we pair NSF-certified warewashing equipment with our professional-grade chemical programs, expert installation, and ongoing service support — so you're not just buying a dish machine; you're getting a complete solution. Whether you need to rent, lease, or purchase outright, we'll match you with the right equipment for your kitchen's volume and workflow.", [("Dishmachines", "dish-machines-dish-washers.html")],
