@@ -1,0 +1,438 @@
+[
+ {
+  "name": "Housekeeping",
+  "color": "#7a6fa3",
+  "items": [
+   {
+    "name": "Aqua Steel",
+    "desc": "Water-Based Stainless Steel Polish"
+   },
+   {
+    "name": "Bowl Brite",
+    "desc": "Toilet Bowl Cleaner 23%"
+   },
+   {
+    "name": "Clarity",
+    "desc": "Glass & Mirror Cleaner"
+   },
+   {
+    "name": "Cling and Clean",
+    "desc": "Clinging Acid Bowl Cleaner"
+   },
+   {
+    "name": "DCS-100N",
+    "desc": "Germicidal Detergent & Deodorant"
+   },
+   {
+    "name": "DCS-200N",
+    "desc": "Germicidal Detergent & Deodorant"
+   },
+   {
+    "name": "Distinct Concentrate",
+    "desc": "Liquid Concentrate Glass Cleaner"
+   },
+   {
+    "name": "Distinct II",
+    "desc": "Liquid Glass Cleaner w/ Ammonia - RTU"
+   },
+   {
+    "name": "Dual",
+    "desc": "Disinfectant & Deodorant Aerosol"
+   },
+   {
+    "name": "Extra Duty",
+    "desc": "Mildew Remover"
+   },
+   {
+    "name": "Evolve",
+    "desc": ""
+   },
+   {
+    "name": "Flash",
+    "desc": "Toilet Bowl Cleaner"
+   },
+   {
+    "name": "Frosty Foam",
+    "desc": "Foaming Hand Soap"
+   },
+   {
+    "name": "Frosty Pearl",
+    "desc": "Lotionized Hand Soap"
+   },
+   {
+    "name": "Gator Foaming Hand Sanitizer 62%",
+    "desc": ""
+   },
+   {
+    "name": "Glisten",
+    "desc": "Stainless Steel Polish Oil-Based Aerosol"
+   },
+   {
+    "name": "Green AP",
+    "desc": "All Purpose Cleaner - Concentrate"
+   },
+   {
+    "name": "Knock Out",
+    "desc": "Liquid Enzyme Odor & Stain Remover"
+   },
+   {
+    "name": "Lavanda",
+    "desc": "Lavender Scented All Purpose Cleaner"
+   },
+   {
+    "name": "Lift It",
+    "desc": "Non-Butyl Cleaner and Degreaser"
+   },
+   {
+    "name": "Mildex",
+    "desc": "Mildew Remover"
+   },
+   {
+    "name": "NAC RTU Cleaner",
+    "desc": "RTU Cleaner and Deodorizer"
+   },
+   {
+    "name": "N.A.C. Concentrate",
+    "desc": "Cleaner Concentrate"
+   },
+   {
+    "name": "Nature's Way",
+    "desc": "Multipurpose Cleaner - Hydrogen Peroxide Based"
+   },
+   {
+    "name": "OC-60",
+    "desc": "Odor Counteractant"
+   },
+   {
+    "name": "Opal Plus",
+    "desc": "Pearlized Hand Soap"
+   },
+   {
+    "name": "Orange Power",
+    "desc": "Concentrated Citrus Degreaser & All Purpose Cleaner"
+   },
+   {
+    "name": "PTM-20",
+    "desc": "Porcelain, Tile & Metal Cleaner"
+   },
+   {
+    "name": "Reflection",
+    "desc": "Furniture Polish - Aerosol"
+   },
+   {
+    "name": "Scour Brite",
+    "desc": "Creme Cleanser"
+   },
+   {
+    "name": "SDC-6000",
+    "desc": "Heavy Duty Degreaser"
+   },
+   {
+    "name": "Shield",
+    "desc": "Hand Soap - Antimicrobial"
+   },
+   {
+    "name": "Shure Clean",
+    "desc": "Concentrated Cleaner"
+   },
+   {
+    "name": "Skin Soft",
+    "desc": "Antibacterial Skin Cleanser"
+   },
+   {
+    "name": "Snow White",
+    "desc": "Lotionized Hand Soap"
+   },
+   {
+    "name": "Spring Breeze",
+    "desc": "Odor Counteractant"
+   },
+   {
+    "name": "Ultra",
+    "desc": "Hand & Body Lotionized Shampoo"
+   },
+   {
+    "name": "Xtreme AP Degreaser",
+    "desc": "Degreaser"
+   },
+   {
+    "name": "Xtreme Klean Pine Clean",
+    "desc": "Pine Oil Cleaner & Deodorizer"
+   }
+  ]
+ },
+ {
+  "name": "Kitchen",
+  "color": "#39d98a",
+  "items": [
+   {
+    "name": "Blast It",
+    "desc": "Concentrated Coffee and Tea Destainer"
+   },
+   {
+    "name": "Blast Off",
+    "desc": "Smokehouse, Oven, Fryer, and Griddle Cleaner"
+   },
+   {
+    "name": "Clean Shot",
+    "desc": "Low Temperature Dishmachine Detergent"
+   },
+   {
+    "name": "Deep Clean",
+    "desc": "Premium No Rinse Bio-Enzymatic Floor Cleaner"
+   },
+   {
+    "name": "Dissolve",
+    "desc": "Descaler"
+   },
+   {
+    "name": "Duo-25",
+    "desc": "Disinfectant & Sanitizer"
+   },
+   {
+    "name": "Dusk",
+    "desc": "Premium Liquid Pot and Pan Soap, Super Concentrated"
+   },
+   {
+    "name": "Fresh Choice",
+    "desc": "Fruit and Vegetable Wash"
+   },
+   {
+    "name": "Grease Off",
+    "desc": "Oven, Fryer & Griddle Cleaner"
+   },
+   {
+    "name": "Hot Shot",
+    "desc": "All Temperature Dishmachine Detergent"
+   },
+   {
+    "name": "Kitchen Best",
+    "desc": "Smokehouse, Oven, Fryer, and Griddle Cleaner"
+   },
+   {
+    "name": "Knock Out",
+    "desc": "Drain Enzyme Treatment"
+   },
+   {
+    "name": "Lavanda",
+    "desc": "Lavender Scented All Purpose Cleaner"
+   },
+   {
+    "name": "Lift-It",
+    "desc": "Non-Butyl Cleaner & Degreaser"
+   },
+   {
+    "name": "LTR",
+    "desc": "Low Temperature Dishmachine Rinse Aid"
+   },
+   {
+    "name": "Lightning HD Fryer Cleaning",
+    "desc": "Heavy Duty Powdered Detergent"
+   },
+   {
+    "name": "Mop 'N' Go",
+    "desc": "No Rinse Floor Cleaner with Enzymes"
+   },
+   {
+    "name": "N.A.C. Concentrate",
+    "desc": "Cleaner Concentrate"
+   },
+   {
+    "name": "Orange Power",
+    "desc": "Concentrated Citrus Degreaser & All Purpose Cleaner"
+   },
+   {
+    "name": "Oven Brite",
+    "desc": "Aerosol Oven Cleaner"
+   },
+   {
+    "name": "Pink Lotion",
+    "desc": "Hand Dishwashing Liquid"
+   },
+   {
+    "name": "Pot and Pan Pink",
+    "desc": "Economy Hand Dishwashing Soap"
+   },
+   {
+    "name": "Rinse Away AP",
+    "desc": "Liquid Dishmachine Rinse Aid/Hard Water"
+   },
+   {
+    "name": "Rinse Away",
+    "desc": "Liquid Dishmachine Rinse Aid"
+   },
+   {
+    "name": "Sani-Sol",
+    "desc": "EPA Registered Dishmachine Sanitizing Solution"
+   },
+   {
+    "name": "SD-25",
+    "desc": "Sanitizer"
+   },
+   {
+    "name": "SD-200",
+    "desc": "Sanitizer-Deodorizer for Countertops"
+   },
+   {
+    "name": "Shure Clean",
+    "desc": "Concentrated Cleaner"
+   },
+   {
+    "name": "Silver Shine",
+    "desc": "Liquid Presoak"
+   },
+   {
+    "name": "Super Blue",
+    "desc": "Concentrated Liquid Pot & Pan Detergent"
+   },
+   {
+    "name": "Squeeky Clean",
+    "desc": "Hand Dishwashing Liquid"
+   },
+   {
+    "name": "Xtreme AP Degreaser",
+    "desc": "All Purpose Degreaser"
+   },
+   {
+    "name": "Xtreme Freezer Clean",
+    "desc": "Cleaner Degreaser for Freezers"
+   }
+  ]
+ },
+ {
+  "name": "Floor Care",
+  "color": "#ff8a3d",
+  "items": [
+   {
+    "name": "Anti Slip",
+    "desc": "Premium Floor Cleaner & De-greaser"
+   },
+   {
+    "name": "Deep Clean",
+    "desc": "Premium No Rinse Floor Cleaner with Enzymes"
+   },
+   {
+    "name": "Diamond Gloss",
+    "desc": ""
+   },
+   {
+    "name": "Dura Glow",
+    "desc": "Economical Floor Finish"
+   },
+   {
+    "name": "Evergreen",
+    "desc": "Pine Oil Cleaner & Deodorizer"
+   },
+   {
+    "name": "First Coat",
+    "desc": "Floor Sealer"
+   },
+   {
+    "name": "Gotcha",
+    "desc": "Carpet & Upholstery Spot Remover"
+   },
+   {
+    "name": "Green All Purpose",
+    "desc": "For top scrubs"
+   },
+   {
+    "name": "Illusions",
+    "desc": "UHS Floor Finish"
+   },
+   {
+    "name": "Raw Bones Stripper",
+    "desc": "Heavy Duty Floor Stripper"
+   },
+   {
+    "name": "Renue",
+    "desc": "Carpet Extraction Shampoo"
+   },
+   {
+    "name": "Scrub 'N Shine",
+    "desc": "Floor Cleaner & Restorer"
+   },
+   {
+    "name": "Select",
+    "desc": "Concrete & Terrazzo Sealer/Finish"
+   },
+   {
+    "name": "Shure Clean",
+    "desc": "Concentrated Cleaner"
+   },
+   {
+    "name": "Spectrum",
+    "desc": "Sealer/Finish"
+   }
+  ]
+ },
+ {
+  "name": "Laundry",
+  "color": "#3fa9ec",
+  "items": [
+   {
+    "name": "Color Brite",
+    "desc": "Liquid Oxygen Bleach"
+   },
+   {
+    "name": "Combo",
+    "desc": "Built Detergent"
+   },
+   {
+    "name": "Disappear",
+    "desc": "Laundry Spotter Liquid"
+   },
+   {
+    "name": "Easy Clean",
+    "desc": "Non-Built Laundry Detergent"
+   },
+   {
+    "name": "Enzy Clean",
+    "desc": "Enzyme Based Laundry Detergent"
+   },
+   {
+    "name": "Gentle Clean",
+    "desc": "Non-Built Detergent with D-Limonene"
+   },
+   {
+    "name": "Low Suds",
+    "desc": "Powdered Laundry Detergent with Enzymes"
+   },
+   {
+    "name": "Neutra Soft",
+    "desc": "Fabric Soft and Sour Neutralizer"
+   },
+   {
+    "name": "Powerhouse",
+    "desc": "Premium Liquid Alkali Builder"
+   },
+   {
+    "name": "Purity",
+    "desc": "Chlorinated Laundry Destainer"
+   },
+   {
+    "name": "Reclaim Plus",
+    "desc": "Powdered Packets of Destainer"
+   },
+   {
+    "name": "Rust Out",
+    "desc": "Rust Stain Remover"
+   },
+   {
+    "name": "S32",
+    "desc": "Stain Remover"
+   },
+   {
+    "name": "Soft Touch",
+    "desc": "Fabric Softener"
+   },
+   {
+    "name": "Sour Ball",
+    "desc": "Liquid Laundry Sour"
+   },
+   {
+    "name": "Sunpro",
+    "desc": "Powdered Detergent"
+   }
+  ]
+ }
+]

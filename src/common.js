@@ -1,0 +1,70 @@
+/* Shared on every page. SDSDATA ([{name,file,desc}]) is injected by build.py. */
+const FILES = "https://www.gatorchemical.com/_files/ugd/";
+const norm = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "").replace(/allpurpose/g, "ap");
+const SDSMAP = {};
+SDSDATA.forEach(d => { SDSMAP[norm(d.name)] = FILES + d.file; });
+function sdsFor(name) {
+  const k = norm(name);
+  if (SDSMAP[k]) return SDSMAP[k];
+  const hit = Object.keys(SDSMAP).find(x => x.length >= 5 && (k.startsWith(x) || x.startsWith(k)));
+  return hit ? SDSMAP[hit] : null;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* SDS buttons on product cards: <a data-sds="Product Name"> */
+document.querySelectorAll("[data-sds]").forEach(a => {
+  const u = sdsFor(a.dataset.sds);
+  if (u) { a.href = u; a.target = "_blank"; a.rel = "noopener"; } else a.remove();
+});
+
+/* mobile menu */
+const burger = document.getElementById("burger"), mnav = document.getElementById("mnav");
+function setMenu(open) { burger.setAttribute("aria-expanded", open); mnav.hidden = !open; document.body.style.overflow = open ? "hidden" : ""; }
+burger.addEventListener("click", () => setMenu(mnav.hidden));
+mnav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+addEventListener("keydown", e => { if (e.key === "Escape") { setMenu(false); document.activeElement && document.activeElement.blur(); } });
+
+/* close desktop dropdown after choosing an item */
+document.querySelectorAll(".drop a").forEach(a => a.addEventListener("click", () => {
+  a.blur(); const d = a.closest(".dd"); d.classList.add("shut"); setTimeout(() => d.classList.remove("shut"), 400);
+}));
+document.querySelectorAll(".dd").forEach(d => d.addEventListener("mouseleave", () => d.classList.remove("shut")));
+
+/* SDS search page */
+const sdsl = document.getElementById("sdsl");
+if (sdsl) {
+  const q = document.getElementById("sdsq"), c = document.getElementById("sdsc");
+  const all = [...SDSDATA].sort((a, b) => a.name.localeCompare(b.name));
+  const render = () => {
+    const k = norm(q.value);
+    const list = all.filter(d => !k || norm(d.name + " " + d.desc).includes(k));
+    sdsl.innerHTML = list.map(d => `<li><a href="${FILES}${d.file}" target="_blank" rel="noopener"><span><b>${esc(d.name)}</b>${d.desc ? `<small>${esc(d.desc)}</small>` : ""}</span><em>PDF ↗</em></a></li>`).join("")
+      || `<li class="none">No match. Call <a href="tel:+18002249199">1-800-224-9199</a> and we'll send it.</li>`;
+    c.textContent = `${list.length} of ${all.length} sheets`;
+  };
+  q.addEventListener("input", render);
+  const pre = new URLSearchParams(location.search).get("q"); if (pre) q.value = pre;
+  render();
+}
+
+/* product list filters: <input data-filter="#listId"> filters its <li data-text> */
+document.querySelectorAll("[data-filter]").forEach(inp => {
+  const list = document.querySelector(inp.dataset.filter), count = document.querySelector(inp.dataset.count || "#none");
+  const items = [...list.children];
+  const run = () => {
+    const k = norm(inp.value); let n = 0;
+    items.forEach(li => { const show = !k || norm(li.dataset.text || li.textContent).includes(k); li.hidden = !show; n += show; });
+    if (count) count.textContent = `${n} of ${items.length} products`;
+  };
+  inp.addEventListener("input", run); run();
+});
+
+/* forms that open a pre-filled email to Gator Chemical: <form data-mailto="address" data-subject="..."> */
+document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!f.reportValidity()) return;
+  const lines = [...f.elements].filter(el => el.name && el.value.trim()).map(el => `${el.dataset.label || el.name}: ${el.value.trim()}`);
+  const subject = f.dataset.subject + (f.elements.company && f.elements.company.value ? ` – ${f.elements.company.value}` : "");
+  location.href = `mailto:${f.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+  const ok = f.querySelector(".sent"); if (ok) ok.hidden = false;
+}));
