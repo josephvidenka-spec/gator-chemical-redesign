@@ -341,6 +341,13 @@ page("privacy-statement", "Privacy Statement", "How Gator Chemical Company colle
 page("terms-of-use", "Terms of Use", "Terms of use for the Gator Chemical website.", "",
      phead("Legal", "Terms of Use", "", [("Terms of Use", "terms-of-use.html")]) + section(legal(LEGAL["terms"]), cls="tight"))
 
+# ---------------------------------------------------------------- 404
+page("404", "Page Not Found", "The page you were looking for could not be found.", "",
+     phead("404", "Page not found", "Sorry, we couldn't find that page. It may have moved when our website was updated.", None,
+           f'<div class="btnrow"><a class="btn pri" href="index.html">Go to the home page</a><a class="btn ghost" href="our-products.html">Our products</a><a class="btn ghost" href="sds.html">Safety Data Sheets</a><a class="btn ghost" href="contact-us.html">Contact us</a></div>'))
+# the 404 page can be shown at any address, so make its links start from the site root
+_p = f"{ROOT}/404.html"; _t = open(_p).read(); open(_p, "w").write(_t.replace("<head>", "<head>\n<base href=\"/\">", 1))
+
 # ---------------------------------------------------------------- home
 HOME = open(f"{SRC}/home.html").read().replace("{STILL_s32}", STILL["s32"]).replace("{STILL_opal}", STILL["opal"]).replace("{STILL_duo}", STILL["duo"]).replace("{STILL_dcs}", STILL["dcs"]).replace("{FORM}", FORM)
 HOME = HOME.replace("{LINE_CARDS}", cards)

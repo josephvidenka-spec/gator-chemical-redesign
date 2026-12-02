@@ -1,0 +1,24 @@
+# Netlify settings. The site is plain HTML, so there is no build step.
+[build]
+  publish = "."
+  command = ""
+
+# Animation frames and images never change once published: let browsers cache them.
+[[headers]]
+  for = "/frames/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Keep the source videos and build files off the public site.
+[[redirects]]
+  from = "/media/*"
+  to = "/404.html"
+  status = 404
+[[redirects]]
+  from = "/src/*"
+  to = "/404.html"
+  status = 404
