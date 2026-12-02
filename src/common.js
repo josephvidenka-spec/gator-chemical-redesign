@@ -24,9 +24,24 @@ burger.addEventListener("click", () => setMenu(mnav.hidden));
 mnav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
 addEventListener("keydown", e => { if (e.key === "Escape") { setMenu(false); document.activeElement && document.activeElement.blur(); } });
 
+/* desktop dropdowns: open on hover (mouse), first tap (touch screens) or keyboard focus */
+const dds = [...document.querySelectorAll(".menu-main .dd")];
+const closeAll = except => dds.forEach(d => { if (d !== except) d.classList.remove("open"); });
+dds.forEach(d => {
+  let t;
+  d.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(t); closeAll(d); d.classList.add("open"); } });
+  d.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") t = setTimeout(() => d.classList.remove("open"), 180); });
+  const top = d.querySelector(":scope > a");
+  top.setAttribute("aria-haspopup", "true");
+  top.addEventListener("click", e => {
+    const touch = matchMedia("(hover: none)").matches || (e.pointerType && e.pointerType !== "mouse");
+    if (touch && !d.classList.contains("open")) { e.preventDefault(); closeAll(d); d.classList.add("open"); }
+  });
+});
+document.addEventListener("click", e => { if (!e.target.closest(".menu-main .dd")) closeAll(); });
 /* close desktop dropdown after choosing an item */
 document.querySelectorAll(".drop a").forEach(a => a.addEventListener("click", () => {
-  a.blur(); const d = a.closest(".dd"); d.classList.add("shut"); setTimeout(() => d.classList.remove("shut"), 400);
+  a.blur(); const d = a.closest(".dd"); d.classList.remove("open"); d.classList.add("shut"); setTimeout(() => d.classList.remove("shut"), 400);
 }));
 document.querySelectorAll(".dd").forEach(d => d.addEventListener("mouseleave", () => d.classList.remove("shut")));
 
