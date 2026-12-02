@@ -14,6 +14,8 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
 F = "https://www.gatorchemical.com/_files/ugd/"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeeCgfqGlB_LKS8SyM5Wv5TJw0bgS9M9l3Zmou4RweK7MrPBQ/viewform"
+# The live address of the site, used for search engines and link previews.
+SITE_URL = "https://www.gatorchemical.com"
 EMAIL = "custserv@gatorchemical.com"
 PHONE, TEL = "1-800-224-9199", "tel:+18002249199"
 NEW = 'target="_blank" rel="noopener"'
@@ -85,8 +87,26 @@ CSS = open(f"{SRC}/styles.css").read()
 COMMON_JS = open(f"{SRC}/common.js").read()
 SDS_JS = "const SDSDATA=" + json.dumps(SDS, separators=(",", ":")) + ";\n"
 
-def page(slug, title, desc, active, body, extra_js=""):
-    full = "Gator Chemical" if slug == "index" else f"{title} | Gator Chemical"
+PAGES = []  # pages listed in sitemap.xml
+def page(slug, title, desc, active, body, extra_js="", head_extra="", index=True):
+    full = "Gator Chemical | Commercial Cleaning Chemicals, Sarasota FL" if slug == "index" else f"{title} | Gator Chemical"
+    url = SITE_URL + ("/" if slug == "index" else f"/{slug}")
+    if index: PAGES.append(url)
+    robots = "" if index else '<meta name="robots" content="noindex">\n'
+    seo = f'''{robots}<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gator Chemical">
+<meta property="og:title" content="{e(full)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE_URL}/assets/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+{head_extra}'''
     doc = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -94,7 +114,7 @@ def page(slug, title, desc, active, body, extra_js=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+{seo}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 {CSS}</style>
@@ -127,6 +147,7 @@ def checks(items): return '<ul class="checks">' + "".join(f"<li>{e(i)}</li>" for
 def section(inner, id_="", cls=""): return f'<section class="blk {cls}"{f" id={id_}" if id_ else ""}><div class="wrap">{inner}</div></section>'
 
 def mailform(subject, fields, button, note=""):
+    fname = re.sub(r"[^a-z0-9]+", "-", subject.lower()).strip("-")
     out = []
     for name, label, typ, req, *opt in fields:
         r = " required" if req else ""
@@ -139,9 +160,12 @@ def mailform(subject, fields, button, note=""):
             ctl = f'<input name="{name}" type="{typ}" data-label="{e(label)}"{r}>'
         wide = " wide" if typ == "textarea" else ""
         out.append(f'<label class="fld{wide}">{lab}{ctl}</label>')
-    return f'''<form class="form" data-mailto="{EMAIL}" data-subject="{e(subject)}">{"".join(out)}
-  <div class="fsub"><button class="btn pri" type="submit">{e(button)}</button><small>{note or f"Opens your email app with your details filled in, addressed to {EMAIL}. Prefer to talk? Call {PHONE}."}</small></div>
-  <p class="sent" hidden>Your email app should have opened with the message ready to send. If it didn't, email us at <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="{TEL}">{PHONE}</a>.</p>
+    return f'''<form class="form" name="{fname}" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-mailto="{EMAIL}" data-subject="{e(subject)}">
+  <input type="hidden" name="form-name" value="{fname}"><input type="hidden" name="subject" data-remove-prefix value="{e(subject)}">
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>{"".join(out)}
+  <div class="fsub"><button class="btn pri" type="submit">{e(button)}</button><small>{note or f"Goes straight to our customer service team. Prefer to talk? Call {PHONE}."}</small></div>
+  <p class="sent ok" hidden>Thank you! Your message was sent to our customer service team, and we will follow up as soon as possible.</p>
+  <p class="sent mail" hidden>Your email app should have opened with the message ready to send. If it didn't, email us at <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="{TEL}">{PHONE}</a>.</p>
 </form>'''
 
 def product_list(items, list_id):
@@ -249,6 +273,7 @@ SERV = [("In-House Consultation", "Not sure where to start? Our team offers in-h
 page("private-label-co", "Private Label & Co-Packing", "Private label cleaning chemical manufacturing and co-packing since 1975: custom formulation, flexible packaging and full regulatory support from our EPA-registered Sarasota facility.", "private",
      phead("Private label &amp; co-packing", "Private Label &amp; Co-Packing Services", "Private label cleaning chemical manufacturing is what Gator Chemical does best — and we've been doing it since 1975. Whether you're building your own brand from scratch or need a reliable co-packing partner, we offer custom formulation, flexible packaging, and full regulatory support for laundry, warewash, kitchen, housekeeping, floor care, and hand-care products. Reasonable minimums, straightforward lead times, and the technical expertise to back it all up.", [("Private Label", "private-label-co.html")],
            '<div class="btnrow"><a class="btn pri" href="#consult">Request a consultation</a><a class="btn ghost" href="#faqs">FAQs</a></div>')
+     + section('<figure class="photo wide"><img src="assets/photos/lab.jpg" alt="Chemist testing cleaning chemical samples in a laboratory" loading="lazy"></figure>', cls="tight")
      + section(f'''<div class="split"><div><div class="eyebrow">At a glance</div><h2>Why distributors choose Gator Chemical</h2><p class="lede">Founded in 1975, Gator Chemical is a Sarasota, Florida–based manufacturer of commercial cleaning products, supporting distributors across the United States and the Caribbean.</p><p class="lede">Our EPA-Registered facility is located in Sarasota, FL. We have state-of-the-art water systems, digital label printers, precise filling equipment, and top-notch testing and quality control capabilities.</p></div>
 {checks(["FDA & EPA registered facility for compliant, consistent production", "Private label + co‑packing capabilities across key commercial cleaning categories", "Broad product portfolio (disinfectants, sanitizers, hand soaps, laundry, kitchen, housekeeping, floor care)", "Field service support with technicians for laundry/kitchen installations and dish machine service", "Reliable fulfillment with reasonable lead times for distribution partners."])}</div>
 <div class="facts"><div class="card"><b>250 gal</b><p>Minimum per item for existing formulas</p></div><div class="card"><b>500 gal</b><p>Minimum per item for custom formulas</p></div><div class="card"><b>Since 1975</b><p>Private label manufacturing experience</p></div></div>''', "expertise")
@@ -320,7 +345,7 @@ page("contact-us", "Contact Us", f"Contact Gator Chemical in Sarasota, FL: {PHON
                  ("country", "Country", "select", False, ["United States", "Puerto Rico", "U.S. Virgin Islands", "Jamaica", "Dominican Republic", "Trinidad and Tobago", "Other"]), ("message", "How can we help?", "textarea", True)], "Send message")
                + f'''</div><div class="side"><div class="card"><h3>Need to schedule an installation?</h3><p>For a dish machine or dispenser installation, use our installation request form.</p><a class="btn pri" href="{FORM}" {NEW}>Request an Installation ↗</a></div>
 <dl class="cdl"><div><dt>Address</dt><dd>2202 Industrial Blvd.<br>Sarasota, FL 34234</dd></div><div><dt>Phone</dt><dd><a href="{TEL}">{PHONE}</a></dd></div><div><dt>Email</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div></dl></div></div>''', "form")
-     + section(f'''<div class="eyebrow">Where we serve</div><h2>Our distributors</h2><p class="lede">Our Distributors supply our products and services throughout Florida. We also lease, sell and rent dishmachines, install commercial laundry dispensers, install housekeeping dispensers and mop sink dispensers.</p>
+     + section(f'''<div class="eyebrow">Where we serve</div><div class="split mapsplit"><div><h2>Our distributors</h2><p class="lede">Our Distributors supply our products and services throughout Florida. We also lease, sell and rent dishmachines, install commercial laundry dispensers, install housekeeping dispensers and mop sink dispensers.</p></div><figure class="photo map"><img src="assets/photos/florida-map.jpg" alt="Map of Florida showing Gator Chemical service areas" loading="lazy"></figure></div>
 <div class="grid3 areas"><div class="card"><h3>Florida</h3><p>{FL}, etc.</p></div><div class="card"><h3>The Southeast</h3><p>We have distributors that supply laundry chemicals, kitchen chemicals, warewash chemicals, dishmachines, housekeeping chemicals and hand care products in {SE.replace("; ", ", ")}.</p></div><div class="card"><h3>The Caribbean</h3><p>Our distributors also sell our laundry, kitchen, warewash, and dishmachine chemical products throughout the Caribbean including {CB}.</p></div></div>''', "distributors"))
 
 # ---------------------------------------------------------------- legal
@@ -342,7 +367,7 @@ page("terms-of-use", "Terms of Use", "Terms of use for the Gator Chemical websit
      phead("Legal", "Terms of Use", "", [("Terms of Use", "terms-of-use.html")]) + section(legal(LEGAL["terms"]), cls="tight"))
 
 # ---------------------------------------------------------------- 404
-page("404", "Page Not Found", "The page you were looking for could not be found.", "",
+page("404", "Page Not Found", "The page you were looking for could not be found.", "", index=False, body=
      phead("404", "Page not found", "Sorry, we couldn't find that page. It may have moved when our website was updated.", None,
            f'<div class="btnrow"><a class="btn pri" href="index.html">Go to the home page</a><a class="btn ghost" href="our-products.html">Our products</a><a class="btn ghost" href="sds.html">Safety Data Sheets</a><a class="btn ghost" href="contact-us.html">Contact us</a></div>'))
 # the 404 page can be shown at any address, so make its links start from the site root
@@ -355,7 +380,11 @@ HOME_JS = open(f"{SRC}/home.js").read() + "\n" + open(f"{SRC}/scrub.js").read()
 counts = {p: len(glob.glob(f"{ROOT}/frames/{p}/*.jpg")) for p in ["s32", "opal", "duo", "dcs"]}
 stills_js = "const STILLS=" + json.dumps(STILL) + ";\n"
 desc = "Gator Chemical, Sarasota FL: manufacturer of commercial cleaning chemicals since 1975 for food service, hospitality, healthcare and institutional markets. EPA-registered facility."
-page("index", "Home", desc, "home", HOME, stills_js + "const FRAMES=" + json.dumps(counts) + ";\n" + HOME_JS)
+LD = {"@context": "https://schema.org", "@type": "Organization", "name": "Gator Chemical Company", "url": SITE_URL + "/", "logo": SITE_URL + "/assets/gator-logo.jpg",
+      "email": EMAIL, "telephone": "+1-800-224-9199", "foundingDate": "1975",
+      "address": {"@type": "PostalAddress", "streetAddress": "2202 Industrial Blvd.", "addressLocality": "Sarasota", "addressRegion": "FL", "postalCode": "34234", "addressCountry": "US"}}
+page("index", "Home", desc, "home", HOME, stills_js + "const FRAMES=" + json.dumps(counts) + ";\n" + HOME_JS,
+     head_extra='<script type="application/ld+json">' + json.dumps(LD) + "</script>")
 
 # single-file preview of the home page (frames embedded at reduced size)
 def furi(path):
@@ -366,5 +395,9 @@ fd = {}
 for p in counts:
     fs = sorted(glob.glob(f"{ROOT}/frames/{p}/*.jpg"))
     fd[p] = [furi(f) for f in fs[:: 2 if len(fs) > 70 else 1]]
-doc = page("index-preview", "Home", desc, "home", HOME, stills_js + "const FRAMEDATA=" + json.dumps(fd) + ";\nconst FRAMES=" + json.dumps({k: len(v) for k, v in fd.items()}) + ";\n" + HOME_JS)
+doc = page("index-preview", "Home", desc, "home", HOME, index=False, extra_js= stills_js + "const FRAMEDATA=" + json.dumps(fd) + ";\nconst FRAMES=" + json.dumps({k: len(v) for k, v in fd.items()}) + ";\n" + HOME_JS)
+
+# search engine files
+open(f"{ROOT}/sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc></url>\n" for u in PAGES) + "</urlset>\n")
+open(f"{ROOT}/robots.txt", "w").write(f"User-agent: *\nDisallow: /media/\nDisallow: /src/\nDisallow: /index-preview\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 print("built", len(glob.glob(f"{ROOT}/*.html")), "pages; preview", round(len(doc) / 1e6, 1), "MB")

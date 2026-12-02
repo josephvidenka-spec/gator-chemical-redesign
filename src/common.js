@@ -59,12 +59,28 @@ document.querySelectorAll("[data-filter]").forEach(inp => {
   inp.addEventListener("input", run); run();
 });
 
-/* forms that open a pre-filled email to Gator Chemical: <form data-mailto="address" data-subject="..."> */
-document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("submit", e => {
-  e.preventDefault();
-  if (!f.reportValidity()) return;
-  const lines = [...f.elements].filter(el => el.name && el.value.trim()).map(el => `${el.dataset.label || el.name}: ${el.value.trim()}`);
+/* forms: on the live site they post to Netlify Forms, which delivers them to Gator Chemical.
+   Opened from a file (no web server), they fall back to opening a pre-filled email instead. */
+function mailFallback(f) {
+  const lines = [...f.elements].filter(el => el.name && el.dataset.label && el.value.trim()).map(el => `${el.dataset.label}: ${el.value.trim()}`);
   const subject = f.dataset.subject + (f.elements.company && f.elements.company.value ? ` – ${f.elements.company.value}` : "");
   location.href = `mailto:${f.dataset.mailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-  const ok = f.querySelector(".sent"); if (ok) ok.hidden = false;
+  f.querySelector(".sent.mail").hidden = false;
+}
+document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!f.reportValidity()) return;
+  const btn = f.querySelector("button[type=submit]");
+  if (!/^https?:/.test(location.protocol)) return mailFallback(f);
+  btn.disabled = true; const label = btn.textContent; btn.textContent = "Sending…";
+  try {
+    const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    if (!r.ok) throw new Error(r.status);
+    f.querySelectorAll(".fld,.fsub").forEach(el => el.hidden = true);
+    f.querySelector(".sent.ok").hidden = false;
+    f.querySelector(".sent.ok").scrollIntoView({ block: "center", behavior: "smooth" });
+  } catch (err) {
+    btn.disabled = false; btn.textContent = label;
+    mailFallback(f);
+  }
 }));
