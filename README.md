@@ -31,6 +31,7 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/styles.css`, `src/common.js`: shared styles and scripts
 - `src/data/`: product lines, SDS list, TDS list (`tds.json`, which sheet each product line links to), legal text
 - `src/scrub.js`: the scroll animation engine shared by the home and Dishmachines pages
+- `src/obsidian_notes.py`: writes the Obsidian notes in `obsidian/Gator Chemical/` (run after `src/build.py`)
 - `src/make_frames.py`: turns the videos in `media/` into the scroll frames in `frames/` (needs ffmpeg)
 
 Requires Python 3 with Pillow (`pip install pillow`).
