@@ -1,0 +1,12 @@
+// Cloudflare Workers settings for the Gator Chemical website (a static site: no Worker code).
+// Cloudflare runs the build command, then publishes everything in dist/.
+{
+  "name": "gator-chemical-redesign",
+  "compatibility_date": "2026-12-03",
+  "build": { "command": "sh scripts/build-dist.sh" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -19,6 +19,9 @@ FORM = "https://docs.google.com/forms/d/e/1FAIpQLSeeCgfqGlB_LKS8SyM5Wv5TJw0bgS9M
 # At launch: set SITE_URL = "https://www.gatorchemical.com" and PREVIEW = False, then rebuild.
 SITE_URL = "https://gator-chemical-redesign.netlify.app"
 PREVIEW = True
+# Where forms send submissions. Empty = forms open a pre-filled email to EMAIL instead.
+# Set this to a form service address (for example a Web3Forms or Formspree endpoint) to send directly.
+FORM_ENDPOINT = ""
 EMAIL = "custserv@gatorchemical.com"
 PHONE, TEL = "1-800-224-9199", "tel:+18002249199"
 NEW = 'target="_blank" rel="noopener"'
@@ -175,10 +178,10 @@ def mailform(subject, fields, button, note=""):
             ctl = f'<input name="{name}" type="{typ}" data-label="{e(label)}"{r}>'
         wide = " wide" if typ == "textarea" else ""
         out.append(f'<label class="fld{wide}">{lab}{ctl}</label>')
-    return f'''<form class="form" name="{fname}" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-mailto="{EMAIL}" data-subject="{e(subject)}">
+    return f'''<form class="form" name="{fname}" method="POST"{f' data-endpoint="{FORM_ENDPOINT}"' if FORM_ENDPOINT else ""} data-mailto="{EMAIL}" data-subject="{e(subject)}">
   <input type="hidden" name="form-name" value="{fname}"><input type="hidden" name="subject" data-remove-prefix value="{e(subject)}">
   <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>{"".join(out)}
-  <div class="fsub"><button class="btn pri" type="submit">{e(button)}</button><small>{note or f"Goes straight to our customer service team. Prefer to talk? Call {PHONE}."}</small></div>
+  <div class="fsub"><button class="btn pri" type="submit">{e(button)}</button><small>{note or (f"Goes straight to our customer service team. Prefer to talk? Call {PHONE}." if FORM_ENDPOINT else f"Opens your email app with your details filled in, addressed to {EMAIL}. Prefer to talk? Call {PHONE}.")}</small></div>
   <p class="sent ok" hidden>Thank you! Your message was sent to our customer service team, and we will follow up as soon as possible.</p>
   <p class="sent mail" hidden>Your email app should have opened with the message ready to send. If it didn't, email us at <a href="mailto:{EMAIL}">{EMAIL}</a> or call <a href="{TEL}">{PHONE}</a>.</p>
 </form>'''

@@ -426,10 +426,10 @@ a.pname:hover b{color:#7fe0ad;border-color:#7fe0ad}
   <div class="mcta"><a class="btn pri" href="https://docs.google.com/forms/d/e/1FAIpQLSeeCgfqGlB_LKS8SyM5Wv5TJw0bgS9M9l3Zmou4RweK7MrPBQ/viewform" target="_blank" rel="noopener">Installation Request</a><a class="btn ghost" href="tel:+18002249199">Call 1-800-224-9199</a><a class="btn ghost" href="mailto:custserv@gatorchemical.com">Email us</a></div>
 </div></nav>
 <main>
-<header class="phead"><div class="wrap"><div class="crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="contact-us.html">Contact</a></div><div class="eyebrow">Contact us</div><h1>Contact Us</h1><p class=lede>Our knowledgeable customer service representatives can assist you in finding the right solution to your distribution needs! Use the form below, and we will follow up with you as soon as possible.</p></div></header><section class="blk " id=form><div class="wrap"><div class="split"><div><form class="form" name="website-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-mailto="custserv@gatorchemical.com" data-subject="Website inquiry">
+<header class="phead"><div class="wrap"><div class="crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="contact-us.html">Contact</a></div><div class="eyebrow">Contact us</div><h1>Contact Us</h1><p class=lede>Our knowledgeable customer service representatives can assist you in finding the right solution to your distribution needs! Use the form below, and we will follow up with you as soon as possible.</p></div></header><section class="blk " id=form><div class="wrap"><div class="split"><div><form class="form" name="website-inquiry" method="POST" data-mailto="custserv@gatorchemical.com" data-subject="Website inquiry">
   <input type="hidden" name="form-name" value="website-inquiry"><input type="hidden" name="subject" data-remove-prefix value="Website inquiry">
   <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p><label class="fld"><span>Name *</span><input name="name" type="text" data-label="Name" required></label><label class="fld"><span>Company</span><input name="company" type="text" data-label="Company"></label><label class="fld"><span>Email *</span><input name="email" type="email" data-label="Email" required></label><label class="fld"><span>Phone</span><input name="phone" type="tel" data-label="Phone"></label><label class="fld"><span>Country</span><select name="country" data-label="Country"><option value="">Choose…</option><option>United States</option><option>Puerto Rico</option><option>U.S. Virgin Islands</option><option>Jamaica</option><option>Dominican Republic</option><option>Trinidad and Tobago</option><option>Other</option></select></label><label class="fld wide"><span>How can we help? *</span><textarea name="message" data-label="How can we help?" rows="5" required></textarea></label>
-  <div class="fsub"><button class="btn pri" type="submit">Send message</button><small>Goes straight to our customer service team. Prefer to talk? Call 1-800-224-9199.</small></div>
+  <div class="fsub"><button class="btn pri" type="submit">Send message</button><small>Opens your email app with your details filled in, addressed to custserv@gatorchemical.com. Prefer to talk? Call 1-800-224-9199.</small></div>
   <p class="sent ok" hidden>Thank you! Your message was sent to our customer service team, and we will follow up as soon as possible.</p>
   <p class="sent mail" hidden>Your email app should have opened with the message ready to send. If it didn't, email us at <a href="mailto:custserv@gatorchemical.com">custserv@gatorchemical.com</a> or call <a href="tel:+18002249199">1-800-224-9199</a>.</p>
 </form></div><div class="side"><div class="card"><h3>Need to schedule an installation?</h3><p>For a dish machine or dispenser installation, use our installation request form.</p><a class="btn pri" href="https://docs.google.com/forms/d/e/1FAIpQLSeeCgfqGlB_LKS8SyM5Wv5TJw0bgS9M9l3Zmou4RweK7MrPBQ/viewform" target="_blank" rel="noopener">Request an Installation ↗</a></div>
@@ -524,8 +524,8 @@ document.querySelectorAll("[data-filter]").forEach(inp => {
   inp.addEventListener("input", run); run();
 });
 
-/* forms: on the live site they post to Netlify Forms, which delivers them to Gator Chemical.
-   Opened from a file (no web server), they fall back to opening a pre-filled email instead. */
+/* forms: if the form has a data-endpoint (a form service), submissions are posted there and the visitor
+   sees a thank-you message. Otherwise, or if sending fails, the form opens a pre-filled email instead. */
 function mailFallback(f) {
   const lines = [...f.elements].filter(el => el.name && el.dataset.label && el.value.trim()).map(el => `${el.dataset.label}: ${el.value.trim()}`);
   const subject = f.dataset.subject + (f.elements.company && f.elements.company.value ? ` – ${f.elements.company.value}` : "");
@@ -535,11 +535,13 @@ function mailFallback(f) {
 document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("submit", async e => {
   e.preventDefault();
   if (!f.reportValidity()) return;
+  if (f.elements["bot-field"] && f.elements["bot-field"].value) return;          // spam trap filled in
+  const endpoint = f.dataset.endpoint;
+  if (!endpoint || !/^https?:/.test(location.protocol)) return mailFallback(f);
   const btn = f.querySelector("button[type=submit]");
-  if (!/^https?:/.test(location.protocol)) return mailFallback(f);
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Sending…";
   try {
-    const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    const r = await fetch(endpoint, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(f) });
     if (!r.ok) throw new Error(r.status);
     f.querySelectorAll(".fld,.fsub").forEach(el => el.hidden = true);
     f.querySelector(".sent.ok").hidden = false;

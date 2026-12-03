@@ -518,8 +518,8 @@ document.querySelectorAll("[data-filter]").forEach(inp => {
   inp.addEventListener("input", run); run();
 });
 
-/* forms: on the live site they post to Netlify Forms, which delivers them to Gator Chemical.
-   Opened from a file (no web server), they fall back to opening a pre-filled email instead. */
+/* forms: if the form has a data-endpoint (a form service), submissions are posted there and the visitor
+   sees a thank-you message. Otherwise, or if sending fails, the form opens a pre-filled email instead. */
 function mailFallback(f) {
   const lines = [...f.elements].filter(el => el.name && el.dataset.label && el.value.trim()).map(el => `${el.dataset.label}: ${el.value.trim()}`);
   const subject = f.dataset.subject + (f.elements.company && f.elements.company.value ? ` – ${f.elements.company.value}` : "");
@@ -529,11 +529,13 @@ function mailFallback(f) {
 document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("submit", async e => {
   e.preventDefault();
   if (!f.reportValidity()) return;
+  if (f.elements["bot-field"] && f.elements["bot-field"].value) return;          // spam trap filled in
+  const endpoint = f.dataset.endpoint;
+  if (!endpoint || !/^https?:/.test(location.protocol)) return mailFallback(f);
   const btn = f.querySelector("button[type=submit]");
-  if (!/^https?:/.test(location.protocol)) return mailFallback(f);
   btn.disabled = true; const label = btn.textContent; btn.textContent = "Sending…";
   try {
-    const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
+    const r = await fetch(endpoint, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(f) });
     if (!r.ok) throw new Error(r.status);
     f.querySelectorAll(".fld,.fsub").forEach(el => el.hidden = true);
     f.querySelector(".sent.ok").hidden = false;
