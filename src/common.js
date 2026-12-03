@@ -104,3 +104,31 @@ document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("
     mailFallback(f);
   }
 }));
+
+/* soft "haptic" tick when the pointer moves onto an item. Browsers only allow sound after the visitor
+   has clicked or tapped the page once. A vibration pulse is used on phones that support it.
+   The footer button turns the sound on or off and the choice is remembered. */
+(() => {
+  const ITEMS = ".plist li,.card,a.doc,.sds-list a,.fcard";
+  let on = true; try { on = localStorage.getItem("gc-sound") !== "off"; } catch (e) {}
+  let ctx = null, last = 0;
+  const unlock = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ctx && ctx.state === "suspended") ctx.resume(); };
+  ["pointerdown", "keydown", "touchstart"].forEach(t => addEventListener(t, unlock, { once: true, passive: true }));
+  function tick() {
+    const now = performance.now(); if (!on || now - last < 70) return; last = now;
+    if (navigator.vibrate && matchMedia("(pointer:coarse)").matches) { try { navigator.vibrate(8); } catch (e) {} }
+    if (!ctx || ctx.state !== "running") return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = "triangle"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .035);
+    f.type = "lowpass"; f.frequency.value = 3200;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + .05);
+    o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + .06);
+  }
+  document.addEventListener("pointerover", e => {
+    const it = e.target.closest && e.target.closest(ITEMS);
+    if (it && !(e.relatedTarget && it.contains(e.relatedTarget))) tick();
+  });
+  const btn = document.querySelector(".sndbtn");
+  const label = () => { if (btn) btn.textContent = on ? "🔊 Sound on" : "🔇 Sound off"; };
+  if (btn) { label(); btn.addEventListener("click", () => { on = !on; try { localStorage.setItem("gc-sound", on ? "on" : "off"); } catch (e) {} unlock(); label(); if (on) { last = 0; tick(); } }); }
+})();

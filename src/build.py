@@ -103,7 +103,7 @@ FOOTER = f'''<footer><div class="wrap fgrid">
   <div><h4>Products</h4><a href="our-products.html">All products</a><a href="laundry.html">Laundry</a><a href="housekeeping.html">Housekeeping</a><a href="kitchen.html">Kitchen</a><a href="floor-care.html">Floor Care</a><a href="s32-spot-stain-remover.html">S-32 Spot &amp; Stain Remover</a></div>
   <div><h4>Resources</h4><a href="sds.html">Safety Data Sheets</a><a href="tds.html">Technical Data Sheets</a><a href="literature.html">Literature</a><a href="covid-products.html">COVID Products</a><a href="{F}{LIT[3][1]}" {NEW}>Linecard (PDF)</a></div>
   <div><h4>Services</h4><a href="dish-machines-dish-washers.html">Dishmachines</a><a href="private-label-co.html">Private Label &amp; Co-Packing</a><a href="{FORM}" {NEW}>Installation Request</a><a href="contact-us.html">Contact Us</a></div>
-</div><div class="wrap fbase"><span>Copyright by Gator Chemical</span><span><a href="privacy-statement.html">Privacy Statement</a> · <a href="terms-of-use.html">Terms of Use</a></span></div></footer>'''
+</div><div class="wrap fbase"><span>Copyright by Gator Chemical</span><span><button class="sndbtn" type="button" aria-label="Turn hover sounds on or off">🔊 Sound on</button> · <a href="privacy-statement.html">Privacy Statement</a> · <a href="terms-of-use.html">Terms of Use</a></span></div></footer>'''
 
 CSS = open(f"{SRC}/styles.css").read()
 COMMON_JS = open(f"{SRC}/common.js").read()
