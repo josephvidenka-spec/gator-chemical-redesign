@@ -6,6 +6,6 @@ cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
 for f in *.html; do [ "$f" = "index-preview.html" ] || cp "$f" dist/; done
-cp -r assets frames dist/
+cp -r assets frames frames-m dist/
 cp robots.txt sitemap.xml _headers dist/
 echo "dist/ ready: $(find dist -type f | wc -l) files"

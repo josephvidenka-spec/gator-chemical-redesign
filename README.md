@@ -33,6 +33,7 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/scrub.js`: the scroll animation engine shared by the home and Dishmachines pages
 - `src/obsidian_notes.py`: writes the Obsidian notes in `obsidian/Gator Chemical/` (run after `src/build.py`)
 - `src/make_frames.py`: turns the videos in `media/` into the scroll frames in `frames/` (needs ffmpeg)
+- `src/make_mobile_frames.py`: makes the light phone frames in `frames-m/` from `frames/` (run after make_frames.py)
 
 Requires Python 3 with Pillow (`pip install pillow`).
 
