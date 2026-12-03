@@ -402,3 +402,13 @@ a.doc .cover{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;bo
 @media (prefers-reduced-motion:reduce){.plist li,.card,a.doc,.sds-list a,.fcard{transition:none}.plist li:hover,.card:hover,a.doc:hover,.sds-list a:hover,.fcard:hover{transform:none}}
 .sndbtn{background:none;border:1px solid #2a3943;color:var(--mute);border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px;cursor:pointer}
 .sndbtn:hover{color:#fff;border-color:var(--blue-hi)}
+/* ISSA badge, services page */
+.issa{display:inline-flex;align-items:center;gap:14px;margin-top:22px;text-decoration:none;color:var(--mute);font-size:14px}
+.issa img{width:170px;border-radius:8px;background:#fff;padding:6px}
+.fissa img{background:#fff;border-radius:6px;padding:4px;margin-top:4px}
+.svc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.svc3{grid-template-columns:1fr}}
+.svccard img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:14px}
+.svccard small{color:var(--blue-hi);font-family:"Space Grotesk";font-weight:700}
+.faq details[open] summary{color:#fff}
+.faq p a{color:var(--blue-hi)}

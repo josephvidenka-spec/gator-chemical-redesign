@@ -62,6 +62,7 @@ LIT = [  # title, file, note
     ("Kitchen Map", "8def6c_fff9064fd66240929db565c62f2230d0.pdf", "Kitchen product map"),
     ("Laundry Literature", "8def6c_bd17279c6a9942598f6b16c9d84ed2c1.pdf", "Laundry program literature"),
     ("Foam Soap", "8def6c_2ec6e17d1f644eac96093cfc794b475f.pdf", "Foam soap literature"),
+    ("Gator Solutions Linecard", "5ed53d_45fc608a47884958b8188cdd3c569cb7.pdf", "Gator cleaning solutions and Gator Green linecard (2 pages)"),
 ]
 COVID_PDF = "5ed53d_71d39f73cb854447992cfdeef14aa1c3.pdf"
 def pdf(name, file): return f'<a href="{F}{file}" {NEW}>{e(name)}<em>PDF</em></a>'
@@ -71,7 +72,7 @@ MENU = [  # (label, href, key, children)
     ("Literature", "literature.html", "literature", [pdf(n, f) for n, f, _ in LIT[:4]] + [("COVID Products", "covid-products.html")]),
     ("SDS", "sds.html", "sds", None),
     ("TDS", "tds.html", "tds", None),
-    ("Private Label", "private-label-co.html", "private", [("Expertise", "private-label-co.html#expertise"), ("Services", "private-label-co.html#services"), ("FAQs", "private-label-co.html#faqs"), ("Request Consult", "private-label-co.html#consult")]),
+    ("Private Label", "private-label-co.html", "private", [("Expertise", "private-label-co.html#expertise"), ("Services", "inquiry-services-page.html"), ("FAQs", "private-label-co.html#faqs"), ("Request Consult", "private-label-co.html#consult")]),
     ("Dishmachines", "dish-machines-dish-washers.html", "dish", None),
     ("Contact", "contact-us.html", "contact", [(f"Call {PHONE}", TEL), (f"Email {EMAIL}", f"mailto:{EMAIL}"), ("Contact form", "contact-us.html#form")]),
 ]
@@ -99,7 +100,7 @@ def nav(active):
 </div></nav>'''
 
 FOOTER = f'''<footer><div class="wrap fgrid">
-  <div><img class="flogo" src="{LOGO}" alt="Gator Chemical Company"><p>Leading provider of cleaning solutions since 1975.</p><p>2202 Industrial Blvd.<br>Sarasota, FL 34234</p><p><a href="{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
+  <div><img class="flogo" src="{LOGO}" alt="Gator Chemical Company"><p>Leading provider of cleaning solutions since 1975.</p><p class="fissa"><img src="assets/issa.jpg" alt="ISSA member" width="120" loading="lazy"></p><p>2202 Industrial Blvd.<br>Sarasota, FL 34234</p><p><a href="{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
   <div><h4>Products</h4><a href="our-products.html">All products</a><a href="laundry.html">Laundry</a><a href="housekeeping.html">Housekeeping</a><a href="kitchen.html">Kitchen</a><a href="floor-care.html">Floor Care</a><a href="s32-spot-stain-remover.html">S-32 Spot &amp; Stain Remover</a></div>
   <div><h4>Resources</h4><a href="sds.html">Safety Data Sheets</a><a href="tds.html">Technical Data Sheets</a><a href="literature.html">Literature</a><a href="covid-products.html">COVID Products</a><a href="{F}{LIT[3][1]}" {NEW}>Linecard (PDF)</a></div>
   <div><h4>Services</h4><a href="dish-machines-dish-washers.html">Dishmachines</a><a href="private-label-co.html">Private Label &amp; Co-Packing</a><a href="{FORM}" {NEW}>Installation Request</a><a href="contact-us.html">Contact Us</a></div>
@@ -280,7 +281,7 @@ page("s32-spot-stain-remover", "S-32 Spot & Stain Remover", "S-32 Spot and Stain
 <div class="crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="our-products.html">Products</a> / <a href="laundry.html">Laundry</a> / <a href="s32-spot-stain-remover.html">S-32</a></div>
 <div class="eyebrow">Cult classic</div><h1>S-32</h1><p class="big">Our BEST Spot &amp; Stain Remover</p>
 <p class="lede">S-32 Spot and Stain Remover safely removes spots and stains from garments, upholstery, draperies, carpets, and vinyl materials. Our best spot and stain remover and a cult classic!</p>
-<div class="btnrow"><a class="btn pri" href="{tds_for('S32', 'Laundry')}" {NEW}>S-32 Technical Data Sheet (PDF) ↗</a><a class="btn ghost" data-sds="S-32">Safety Data Sheet (PDF) ↗</a><a class="btn ghost" href="index.html#prod-s32">See it in action</a></div></div>
+<div class="btnrow"><a class="btn pri" href="{tds_for('S32', 'Laundry')}" {NEW}>S-32 Technical Data Sheet (PDF) ↗</a><a class="btn ghost" data-sds="S-32">Safety Data Sheet (PDF) ↗</a><a class="btn ghost" href="{F}5ed53d_47ef6520e3e145608c7a54a33ac82c24.pdf" {NEW}>S-32 Product Info (PDF) ↗</a><a class="btn ghost" href="index.html#prod-s32">See it in action</a></div></div>
 <img class="s32img" src="{STILL['s32']}" alt="S-32 Spot & Stain Remover bottle"></div></header>'''
      + section(f'''<div class="split"><div><h2>How to use</h2><p class="lede">Use S-32 Spot and Stain Remover as a Pre-Wash or Dry Cleaning Stain Remover. Apply full strength to soiled area. Rub into fabric and put garment into normal wash or dry cleaning cycles. <b>Do not use on suede or silk.</b></p>
 <p class="lede">For Gum and Stubborn stains, apply S-32 to spots and let soak 4 hours. Some spots and stains may require additional soaking. Apply S-32 to gum, working liberally into fabric. Gum will ball up into small pieces for easy removal.</p>
@@ -322,7 +323,7 @@ page("covid-products", "COVID Effective Products", "Gator Chemical produces 3 EP
 page("sds", "Safety Data Sheets", "Download Safety Data Sheets (SDS) for every Gator Chemical product.", "sds",
      phead("Hazard Communication Standard", "Safety Data Sheets", f"Every Gator Chemical Safety Data Sheet in one place. Type a product name to filter, then tap to open the PDF. Can't find a sheet? Call <a href=\"{TEL}\">{PHONE}</a>.", [("SDS", "sds.html")],
            '<div class="sds-search"><input id="sdsq" type="search" placeholder="Search e.g. S-32, Duo-25, degreaser…" aria-label="Search safety data sheets" autofocus><span class="sds-count" id="sdsc"></span></div>')
-     + section('<ul class="sds-list" id="sdsl"></ul><p class="fine">Looking for specs, directions or packaging? See our <a href="tds.html">Technical Data Sheets</a>. · <a href="https://www.osha.gov/hazcom" ' + NEW + '>About the OSHA Hazard Communication Standard ↗</a></p>', cls="tight"))
+     + section('<ul class="sds-list" id="sdsl"></ul><p class="fine">Looking for specs, directions or packaging? See our <a href="tds.html">Technical Data Sheets</a>. · <a href="https://www.osha.gov/Publications/OSHA3514.html" ' + NEW + '>About the OSHA Hazard Communication Standard ↗</a></p>', cls="tight"))
 
 # ---------------------------------------------------------------- TDS
 _seen, _rows = set(), []
@@ -368,6 +369,18 @@ page("private-label-co", "Private Label & Co-Packing", "Private label cleaning c
      + section('<div class="split"><div><div class="eyebrow">Ready to grow?</div><h2>Request a consultation</h2><p class="lede">Learn how Gator Chemical can help expand your business with a private brand, co-packing, or our extensive in-house product catalog. Schedule a consult with our expert team today!</p></div>'
                + mailform("Private label consultation request", [("name", "Name", "text", True), ("company", "Company", "text", True), ("email", "Email", "email", True), ("phone", "Phone", "tel", False),
                    ("interest", "Interested in", "select", True, ["Private label", "Co-packing", "Custom formulation", "Reverse engineering", "Our in-house product catalog"]), ("message", "Tell us about your products, volumes and packaging", "textarea", False)], "Request consultation") + "</div>", "consult"))
+
+# ---------------------------------------------------------------- services (Gator's /inquiry-services-page)
+SVC = [("In-House Consultation", "consult.jpg", "Not sure where to start? Our team offers in-house consultation to walk you through product selection, label design, packaging options, and regulatory requirements. Whether you're launching a new brand or expanding an existing product line, we'll help you build a strategy that fits your business goals and budget."),
+       ("Custom Formulations", "lab.jpg", "Every brand has unique needs. Our chemists develop custom cleaning chemical formulas from the ground up based on your performance requirements, target industry, and compliance standards. From heavy-duty degreasers to gentle hand soaps, we formulate products that perform — and represent your brand with confidence."),
+       ("Reverse Chemical Engineering", "lab2.jpg", "Already have a product you love but need a manufacturer you can trust? Gator Chemical's reverse engineering service analyzes and reproduces existing formulas so you get the same consistent product every time, under your own label.")]
+page("inquiry-services-page", "Our Services", "Gator Chemical services: in-house consultation, custom formulations and reverse chemical engineering for private label cleaning chemical brands.", "private",
+     phead("Our services", "Explore our services and get in touch", "Consultation, custom formulation and reverse chemical engineering from Gator Chemical's EPA-registered Sarasota facility.", [("Private Label", "private-label-co.html"), ("Services", "inquiry-services-page.html")],
+           '<div class="btnrow"><a class="btn pri" href="#inquiry">Get in touch</a><a class="btn ghost" href="private-label-co.html">Private label &amp; co-packing</a></div>')
+     + section('<div class="svc3">' + "".join(f'<article class="card svccard"><img src="assets/photos/{img}" alt="" loading="lazy"><small>0{i + 1}.</small><h3>{e(t)}</h3><p>{e(d)}</p></article>' for i, (t, img, d) in enumerate(SVC)) + "</div>")
+     + section('<div class="split"><div><div class="eyebrow">Inquiry</div><h2>Tell us about your project</h2><p class="lede">Our team will follow up to talk through your products, formulas, packaging and regulatory needs.</p></div>'
+               + mailform("Services inquiry", [("name", "Name", "text", True), ("company", "Company", "text", True), ("email", "Email", "email", True), ("phone", "Phone", "tel", False),
+                   ("service", "Service", "select", True, ["In-House Consultation", "Custom Formulations", "Reverse Chemical Engineering", "Private label / co-packing", "Other"]), ("message", "Project details", "textarea", False)], "Send inquiry") + "</div>", "inquiry"))
 
 # ---------------------------------------------------------------- dishmachines
 MACH = [("AF-3-DS", "Tall Low Temp", "8def6c_068bbe89b9a44320bf8dc0cc3b561862.pdf"), ("5AG-S", "Double Rack Low Temp", "8def6c_12da0520764142f881006895def2c814.pdf"),
