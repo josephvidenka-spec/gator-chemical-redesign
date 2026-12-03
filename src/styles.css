@@ -380,3 +380,8 @@ a.pthumb:hover img{transform:scale(1.08)}
   footer{padding:40px 0 24px}
 }
 .legal{overflow-wrap:anywhere}
+/* TDS + SDS buttons side by side */
+.pbtns{display:flex;gap:6px;flex:none}
+.tdsbtn{color:#7fe0ad;border-color:#1f5a3e}
+.tdsbtn:hover{background:#0f2a1c}
+@media(max-width:640px){.pbtns{flex-direction:column;gap:5px}.pbtns .sdsbtn{padding:5px 8px;font-size:12px;text-align:center}}

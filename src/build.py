@@ -25,7 +25,17 @@ NEW = 'target="_blank" rel="noopener"'
 e = html.escape
 
 def data(name): return json.load(open(f"{SRC}/data/{name}"))
-SDS, LINES, LEGAL = data("sds.json"), data("product_lines.json"), data("legal.json")
+SDS, LINES, LEGAL, TDS = data("sds.json"), data("product_lines.json"), data("legal.json"), data("tds.json")
+def nkey(s): return re.sub(r"allpurpose", "ap", re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and")))
+TDS_BY_LINE = {}
+TDS_ANY = {}
+for _r in TDS:
+    TDS_BY_LINE.setdefault((_r["line"], nkey(_r["name"])), _r["file"])
+    TDS_ANY.setdefault(nkey(_r["name"]), _r["file"])
+def tds_for(name, line=None):
+    """Gator's Technical Data Sheet for a product, using the sheet linked from that product line's page when there is one."""
+    f = TDS_BY_LINE.get((line, nkey(name))) or TDS_ANY.get(nkey(name))
+    return F + f if f else None
 
 def uri(path, box=None, q=82):
     im = Image.open(path).convert("RGB")
@@ -52,6 +62,7 @@ MENU = [  # (label, href, key, children)
     ("Products", "our-products.html", "products", [("Laundry", "laundry.html"), ("Housekeeping", "housekeeping.html"), ("Kitchen", "kitchen.html"), ("Floor Care", "floor-care.html"), ("S-32 Spot & Stain Remover", "s32-spot-stain-remover.html"), ("COVID-Effective Products", "covid-products.html")]),
     ("Literature", "literature.html", "literature", [pdf(n, f) for n, f, _ in LIT[:4]] + [("COVID Products", "covid-products.html")]),
     ("SDS", "sds.html", "sds", None),
+    ("TDS", "tds.html", "tds", None),
     ("Private Label", "private-label-co.html", "private", [("Expertise", "private-label-co.html#expertise"), ("Services", "private-label-co.html#services"), ("FAQs", "private-label-co.html#faqs"), ("Request Consult", "private-label-co.html#consult")]),
     ("Dishmachines", "dish-machines-dish-washers.html", "dish", None),
     ("Contact", "contact-us.html", "contact", [(f"Call {PHONE}", TEL), (f"Email {EMAIL}", f"mailto:{EMAIL}"), ("Contact form", "contact-us.html#form")]),
@@ -82,13 +93,14 @@ def nav(active):
 FOOTER = f'''<footer><div class="wrap fgrid">
   <div><img class="flogo" src="{LOGO}" alt="Gator Chemical Company"><p>Leading provider of cleaning solutions since 1975.</p><p>2202 Industrial Blvd.<br>Sarasota, FL 34234</p><p><a href="{TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
   <div><h4>Products</h4><a href="our-products.html">All products</a><a href="laundry.html">Laundry</a><a href="housekeeping.html">Housekeeping</a><a href="kitchen.html">Kitchen</a><a href="floor-care.html">Floor Care</a><a href="s32-spot-stain-remover.html">S-32 Spot &amp; Stain Remover</a></div>
-  <div><h4>Resources</h4><a href="sds.html">Safety Data Sheets</a><a href="literature.html">Literature</a><a href="covid-products.html">COVID Products</a><a href="{F}{LIT[3][1]}" {NEW}>Linecard (PDF)</a></div>
+  <div><h4>Resources</h4><a href="sds.html">Safety Data Sheets</a><a href="tds.html">Technical Data Sheets</a><a href="literature.html">Literature</a><a href="covid-products.html">COVID Products</a><a href="{F}{LIT[3][1]}" {NEW}>Linecard (PDF)</a></div>
   <div><h4>Services</h4><a href="dish-machines-dish-washers.html">Dishmachines</a><a href="private-label-co.html">Private Label &amp; Co-Packing</a><a href="{FORM}" {NEW}>Installation Request</a><a href="contact-us.html">Contact Us</a></div>
 </div><div class="wrap fbase"><span>Copyright by Gator Chemical</span><span><a href="privacy-statement.html">Privacy Statement</a> · <a href="terms-of-use.html">Terms of Use</a></span></div></footer>'''
 
 CSS = open(f"{SRC}/styles.css").read()
 COMMON_JS = open(f"{SRC}/common.js").read()
 SDS_JS = "const SDSDATA=" + json.dumps(SDS, separators=(",", ":")) + ";\n"
+SDS_JS += "const TDSMAP=" + json.dumps({k: F + v for k, v in TDS_ANY.items()}, separators=(",", ":")) + ";\n"
 
 PAGES = []  # pages listed in sitemap.xml
 def page(slug, title, desc, active, body, extra_js="", head_extra="", index=True):
@@ -179,13 +191,16 @@ def thumb(name):
     if not t: return ""
     img = f'<img src="assets/thumbs/{t[0]}.jpg" alt="{e(name)}" width="60" height="80" loading="lazy">'
     return f'<a class="pthumb" href="{t[1]}" title="See {e(name)}">{img}</a>' if t[1] else f'<span class="pthumb">{img}</span>'
-def product_list(items, list_id):
+def tdsbtn(name, line=None):
+    u = tds_for(name, line)
+    return f'<a class="sdsbtn tdsbtn" href="{u}" {NEW} title="Technical Data Sheet">TDS <em>PDF ↗</em></a>' if u else ""
+def product_list(items, list_id, line=None):
     lis = []
     for it in items:
         txt = it["name"] + " " + it["desc"]
         d = f"<span>{e(it['desc'])}</span>" if it["desc"] else ""
         th = thumb(it["name"])
-        lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt"><b>{e(it["name"])}</b>{d}</div><a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></li>')
+        lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt"><b>{e(it["name"])}</b>{d}</div><div class="pbtns">{tdsbtn(it["name"], line)}<a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></div></li>')
     return (f'<div class="pfilter"><input type="search" placeholder="Search {len(items)} products…" aria-label="Search products" data-filter="#{list_id}" data-count="#{list_id}-c"><span class="sds-count" id="{list_id}-c"></span></div>'
             f'<ul class="plist" id="{list_id}">{"".join(lis)}</ul>')
 
@@ -217,7 +232,7 @@ for slug, (line, h1, feats, paras, fine) in CATS.items():
     body = phead(f"{line} · {len(items)} products", h1, "", [("Products", "our-products.html"), (line, f"{slug}.html")],
                  "".join(f'<p class="lede">{p}</p>' for p in paras) + f'<div class="btnrow"><a class="btn pri" href="contact-us.html#form">Contact us for more information</a><a class="btn ghost" href="{FORM}" {NEW}>Request a dispenser install ↗</a></div>')
     if feats: body += section(featured(feats), cls="tight")
-    body += section(f'<h2>All {e(line.lower())} products</h2><p class="lede">Tap <b>SDS</b> for a product\'s Safety Data Sheet.</p>' + product_list(items, "plist") + (f'<p class="fine">{fine}</p>' if fine else ""), "list")
+    body += section(f'<h2>All {e(line.lower())} products</h2><p class="lede">Tap <b>TDS</b> for a product\'s Technical Data Sheet (specs, directions and packaging) or <b>SDS</b> for its Safety Data Sheet.</p>' + product_list(items, "plist", line) + (f'<p class="fine">{fine}</p>' if fine else ""), "list")
     body += CONTACT_CTA
     page(slug, h1, f"Gator Chemical {line.lower()} products: " + ", ".join(i["name"] for i in items[:8]) + " and more. Manufactured in Sarasota, FL.", "products", body)
 
@@ -240,7 +255,7 @@ page("s32-spot-stain-remover", "S-32 Spot & Stain Remover", "S-32 Spot and Stain
 <div class="crumbs" role="navigation" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="our-products.html">Products</a> / <a href="laundry.html">Laundry</a> / <a href="s32-spot-stain-remover.html">S-32</a></div>
 <div class="eyebrow">Cult classic</div><h1>S-32</h1><p class="big">Our BEST Spot &amp; Stain Remover</p>
 <p class="lede">S-32 Spot and Stain Remover safely removes spots and stains from garments, upholstery, draperies, carpets, and vinyl materials. Our best spot and stain remover and a cult classic!</p>
-<div class="btnrow"><a class="btn pri" data-sds="S-32">S-32 Safety Data Sheet (PDF) ↗</a><a class="btn ghost" href="index.html#prod-s32">See it in action</a></div></div>
+<div class="btnrow"><a class="btn pri" href="{tds_for('S32', 'Laundry')}" {NEW}>S-32 Technical Data Sheet (PDF) ↗</a><a class="btn ghost" data-sds="S-32">Safety Data Sheet (PDF) ↗</a><a class="btn ghost" href="index.html#prod-s32">See it in action</a></div></div>
 <img class="s32img" src="{STILL['s32']}" alt="S-32 Spot & Stain Remover bottle"></div></header>'''
      + section(f'''<div class="split"><div><h2>How to use</h2><p class="lede">Use S-32 Spot and Stain Remover as a Pre-Wash or Dry Cleaning Stain Remover. Apply full strength to soiled area. Rub into fabric and put garment into normal wash or dry cleaning cycles. <b>Do not use on suede or silk.</b></p>
 <p class="lede">For Gum and Stubborn stains, apply S-32 to spots and let soak 4 hours. Some spots and stains may require additional soaking. Apply S-32 to gum, working liberally into fabric. Gum will ball up into small pieces for easy removal.</p>
@@ -265,6 +280,8 @@ COVID = [  # from Gator Chemical's "COVID-Effective Products" sheet
 KILLS = ["Pseudomonacidal", "Staphylocidal", "Salmonellacidal", "Bactericidal", "Fungicidal", "Mildewstat", "Virucidal"]
 def covid_card(k, name, reg, sizes, sds, desc):
     sdsbtn = f'<a class="btn ghost" data-sds="{sds}">{e(name)} SDS (PDF) ↗</a>' if sds else '<a class="btn ghost" href="sds.html?q=NAC">Find the NAC SDS →</a>'
+    t = tds_for(name, "Housekeeping")
+    if t: sdsbtn = f'<a class="btn ghost" href="{t}" {NEW}>{e(name)} TDS (PDF) ↗</a>' + sdsbtn
     chips = f'<div class="chips cv">{"".join(f"<span>{c}</span>" for c in KILLS)}</div>' if k.startswith("dcs") else ""
     return f'''<article class="cvcard" id="{k}"><figure><img src="assets/covid/{k}.jpg" alt="{e(name)} bottle" loading="lazy"></figure>
 <div><div class="eyebrow">EPA approved disinfectant</div><h2>{e(name)}</h2>
@@ -280,7 +297,19 @@ page("covid-products", "COVID Effective Products", "Gator Chemical produces 3 EP
 page("sds", "Safety Data Sheets", "Download Safety Data Sheets (SDS) for every Gator Chemical product.", "sds",
      phead("Hazard Communication Standard", "Safety Data Sheets", f"Every Gator Chemical Safety Data Sheet in one place. Type a product name to filter, then tap to open the PDF. Can't find a sheet? Call <a href=\"{TEL}\">{PHONE}</a>.", [("SDS", "sds.html")],
            '<div class="sds-search"><input id="sdsq" type="search" placeholder="Search e.g. S-32, Duo-25, degreaser…" aria-label="Search safety data sheets" autofocus><span class="sds-count" id="sdsc"></span></div>')
-     + section('<ul class="sds-list" id="sdsl"></ul><p class="fine"><a href="https://www.osha.gov/hazcom" ' + NEW + '>About the OSHA Hazard Communication Standard ↗</a></p>', cls="tight"))
+     + section('<ul class="sds-list" id="sdsl"></ul><p class="fine">Looking for specs, directions or packaging? See our <a href="tds.html">Technical Data Sheets</a>. · <a href="https://www.osha.gov/hazcom" ' + NEW + '>About the OSHA Hazard Communication Standard ↗</a></p>', cls="tight"))
+
+# ---------------------------------------------------------------- TDS
+_seen, _rows = set(), []
+for _r in sorted(TDS, key=lambda r: r["name"].lower()):
+    if _r["file"] in _seen: continue
+    _seen.add(_r["file"])
+    _lines = sorted({x["line"] for x in TDS if x["file"] == _r["file"]})
+    _rows.append(f'<li data-text="{e(_r["name"])} {" ".join(_lines)}"><a href="{F}{_r["file"]}" {NEW}><span><b>{e(_r["name"])}</b><small>{" · ".join(_lines)}</small></span><em>PDF ↗</em></a></li>')
+page("tds", "Technical Data Sheets", "Technical Data Sheets (TDS) for Gator Chemical products: color, scent, pH, density, flash point, directions for use and packaging.", "tds",
+     phead("Product specifications", "Technical Data Sheets", f"Specs, directions for use and packaging for each Gator Chemical product: color, scent, foaming, pH, density and flash point. Type a product name to filter, then tap to open the PDF. For safety information, see our <a href=\"sds.html\">Safety Data Sheets</a>.", [("TDS", "tds.html")],
+           f'<div class="sds-search"><input type="search" placeholder="Search e.g. S-32, Hot Shot, floor finish…" aria-label="Search technical data sheets" data-filter="#tdsl" data-count="#tdsc"><span class="sds-count" id="tdsc"></span></div>')
+     + section(f'<ul class="sds-list" id="tdsl">{"".join(_rows)}</ul>', cls="tight"))
 
 # ---------------------------------------------------------------- private label
 PL_FAQ = [

@@ -13,6 +13,7 @@ Every page on the current site has a matching page here, with the same file name
 | S-32 Spot & Stain Remover | `s32-spot-stain-remover.html` |
 | Literature, COVID Products | `literature.html`, `covid-products.html` |
 | Safety Data Sheets (searchable, 120 sheets) | `sds.html` |
+| Technical Data Sheets (searchable, 90 sheets; linked from Gator's product pages) | `tds.html` |
 | Private Label & Co-Packing | `private-label-co.html` |
 | Dishmachines, with machines that spin and come apart as you scroll | `dish-machines-dish-washers.html` |
 | Contact Us | `contact-us.html` |
@@ -28,7 +29,7 @@ Pages are generated. Change the sources in `src/`, then run:
 - `src/build.py`: page content, menu and footer
 - `src/home.html`, `src/home.js`: home page and bottle animations
 - `src/styles.css`, `src/common.js`: shared styles and scripts
-- `src/data/`: product lines, SDS list, legal text
+- `src/data/`: product lines, SDS list, TDS list (`tds.json`, which sheet each product line links to), legal text
 - `src/scrub.js`: the scroll animation engine shared by the home and Dishmachines pages
 - `src/make_frames.py`: turns the videos in `media/` into the scroll frames in `frames/` (needs ffmpeg)
 

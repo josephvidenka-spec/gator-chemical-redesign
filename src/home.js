@@ -30,7 +30,7 @@ document.getElementById("prods").innerHTML=products.map((p,i)=>{
     p.removes
       ? `<div class="row mhide"><h4>Safely removes</h4><div class="chips">${p.removes.map(r=>`<span>${r}</span>`).join("")}</div></div>`
       : `<div class="row mhide"><h4>Also in the ${p.line} line</h4><div class="chips">${p.family.map(r=>`<span>${r}</span>`).join("")}</div></div>`,
-    `<div class="row"><h4>What's in it</h4><p>Active ingredients, handling and first aid are on the Safety Data Sheet. <a href="${sdsFor(p.sdsName)}" target="_blank" rel="noopener">Open the ${p.name} SDS (PDF) ↗</a></p></div>`,
+    `<div class="row"><h4>Specs &amp; safety</h4><p>${tdsFor(p.name)?`<a href="${tdsFor(p.name)}" target="_blank" rel="noopener">Technical Data Sheet ↗</a> · `:""}<a href="${sdsFor(p.sdsName)}" target="_blank" rel="noopener">Safety Data Sheet ↗</a></p></div>`,
     `<div class="row"><p><a href="${p.page}">See the full ${p.lineName} line →</a></p></div>`
   ].join("");
   return `<div class="prod" id="prod-${p.id}" data-id="${p.id}" style="--liq:${p.liq}"><div class="stage"><div class="glow"></div>

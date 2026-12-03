@@ -9,6 +9,9 @@ function sdsFor(name) {
   const hit = Object.keys(SDSMAP).find(x => x.length >= 5 && (k.startsWith(x) || x.startsWith(k)));
   return hit ? SDSMAP[hit] : null;
 }
+/* Technical Data Sheets: TDSMAP (product key -> PDF) is injected by build.py */
+const tdsKey = s => norm(s);
+function tdsFor(name) { return (typeof TDSMAP !== "undefined" && TDSMAP[tdsKey(name)]) || null; }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* SDS buttons on product cards: <a data-sds="Product Name"> */
