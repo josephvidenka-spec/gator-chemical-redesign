@@ -388,3 +388,9 @@ a.pthumb:hover img{transform:scale(1.08)}
 a.pname{text-decoration:none;color:inherit}
 a.pname b{border-bottom:1px dashed #3d5260}
 a.pname:hover b{color:#7fe0ad;border-color:#7fe0ad}
+/* pictures on SDS / TDS / literature entries */
+.sds-list a{align-items:center}
+.sds-list a>span:not(.lthumb){flex:1;min-width:0}
+.lthumb{flex:none;width:45px;height:60px;border-radius:8px;object-fit:cover;background:#000;display:block}
+.lthumb.none{background:linear-gradient(135deg,#0d1418,#16222a)}
+a.doc .cover{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;border-radius:10px;margin-bottom:8px;background:#fff}

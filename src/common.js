@@ -56,7 +56,7 @@ if (sdsl) {
   const render = () => {
     const k = norm(q.value);
     const list = all.filter(d => !k || norm(d.name + " " + d.desc).includes(k));
-    sdsl.innerHTML = list.map(d => `<li><a href="${FILES}${d.file}" target="_blank" rel="noopener"><span><b>${esc(d.name)}</b>${d.desc ? `<small>${esc(d.desc)}</small>` : ""}</span><em>PDF ↗</em></a></li>`).join("")
+    sdsl.innerHTML = list.map(d => `<li><a href="${FILES}${d.file}" target="_blank" rel="noopener">${d.img ? `<img class="lthumb" src="${d.img}" alt="" width="45" height="60" loading="lazy">` : `<span class="lthumb none"></span>`}<span><b>${esc(d.name)}</b>${d.desc ? `<small>${esc(d.desc)}</small>` : ""}</span><em>PDF ↗</em></a></li>`).join("")
       || `<li class="none">No match. Call <a href="tel:+18002249199">1-800-224-9199</a> and we'll send it.</li>`;
     c.textContent = `${list.length} of ${all.length} sheets`;
   };

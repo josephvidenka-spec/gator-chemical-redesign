@@ -35,6 +35,11 @@ TDS_ANY = {}
 for _r in TDS:
     TDS_BY_LINE.setdefault((_r["line"], nkey(_r["name"])), _r["file"])
     TDS_ANY.setdefault(nkey(_r["name"]), _r["file"])
+def photo_for(name, line=None):
+    """Studio shot made from the product photo inside that product's own Technical Data Sheet."""
+    f = TDS_BY_LINE.get((line, nkey(name))) or TDS_ANY.get(nkey(name))
+    if f and os.path.exists(f"{ROOT}/assets/products/{f[:-4]}.jpg"): return f"assets/products/{f[:-4]}.jpg"
+    return None
 def tds_for(name, line=None):
     """Gator's Technical Data Sheet for a product, using the sheet linked from that product line's page when there is one."""
     f = TDS_BY_LINE.get((line, nkey(name))) or TDS_ANY.get(nkey(name))
@@ -102,7 +107,17 @@ FOOTER = f'''<footer><div class="wrap fgrid">
 
 CSS = open(f"{SRC}/styles.css").read()
 COMMON_JS = open(f"{SRC}/common.js").read()
-SDS_JS = "const SDSDATA=" + json.dumps(SDS, separators=(",", ":")) + ";\n"
+def _sds_file(name):
+    k = nkey(name); m = {nkey(d["name"]): d["file"] for d in SDS}
+    if k in m: return m[k]
+    hit = [x for x in m if len(x) >= 5 and (k.startswith(x) or x.startswith(k))]
+    return m[hit[0]] if hit else None
+_sds_img = {}
+for _L in LINES:
+    for _it in _L["items"]:
+        _f, _ph = _sds_file(_it["name"]), photo_for(_it["name"], _L["name"])
+        if _f and _ph: _sds_img.setdefault(_f, _ph)
+SDS_JS = "const SDSDATA=" + json.dumps([dict(d, img=_sds_img.get(d["file"], "")) for d in SDS], separators=(",", ":")) + ";\n"
 SDS_JS += "const TDSMAP=" + json.dumps({k: F + v for k, v in TDS_ANY.items()}, separators=(",", ":")) + ";\n"
 
 PAGES = []  # pages listed in sitemap.xml
@@ -189,10 +204,13 @@ def mailform(subject, fields, button, note=""):
 # small studio-shot thumbnails for products that have a photo on Gator's site: name -> (image, link or "")
 THUMBS = {"s32": ("s32", "s32-spot-stain-remover.html"), "opalplus": ("opal", "index.html#prod-opal"), "duo25": ("duo", "index.html#prod-duo"),
           "sd25": ("sd25", ""), "dcs100n": ("dcs100n", "covid-products.html#dcs100n"), "dcs200n": ("dcs200n", "covid-products.html#dcs200n")}
-def thumb(name):
+def thumb(name, line=None):
     t = THUMBS.get(re.sub(r"[^a-z0-9]", "", name.lower()))
-    if not t: return ""
-    img = f'<img src="assets/thumbs/{t[0]}.jpg" alt="{e(name)}" width="60" height="80" loading="lazy">'
+    ph = photo_for(name, line)
+    if not t and not ph: return ""
+    if not t: t = ("", "")
+    src = ph or f"assets/thumbs/{t[0]}.jpg"
+    img = f'<img src="{src}" alt="{e(name)}" width="60" height="80" loading="lazy">'
     return f'<a class="pthumb" href="{t[1]}" title="See {e(name)}">{img}</a>' if t[1] else f'<span class="pthumb">{img}</span>'
 def tdsbtn(name, line=None):
     u = tds_for(name, line)
@@ -206,7 +224,7 @@ def product_list(items, list_id, line=None):
     for it in items:
         txt = it["name"] + " " + it["desc"]
         d = f"<span>{e(it['desc'])}</span>" if it["desc"] else ""
-        th = thumb(it["name"])
+        th = thumb(it["name"], line)
         lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt">{pname(it["name"], line)}{d}</div><div class="pbtns">{tdsbtn(it["name"], line)}<a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></div></li>')
     return (f'<div class="pfilter"><input type="search" placeholder="Search {len(items)} products…" aria-label="Search products" data-filter="#{list_id}" data-count="#{list_id}-c"><span class="sds-count" id="{list_id}-c"></span></div>'
             f'<ul class="plist" id="{list_id}">{"".join(lis)}</ul>')
@@ -271,8 +289,8 @@ page("s32-spot-stain-remover", "S-32 Spot & Stain Remover", "S-32 Spot and Stain
      + CONTACT_CTA)
 
 # ---------------------------------------------------------------- literature, covid
-docs = "".join(f'<a class="doc" href="{F}{f}" {NEW}><b>{e(n)}</b><span>{e(d)}</span><i>Open PDF ↗</i></a>' for n, f, d in LIT)
-docs += f'<a class="doc" href="covid-products.html"><b>COVID Products</b><span>Products that eliminate COVID-19 on hard non-porous surfaces.</span><i>View →</i></a>'
+docs = "".join(f'<a class="doc" href="{F}{f}" {NEW}><img class="cover" src="assets/covers/{f[:-4]}.jpg" alt="" loading="lazy"><b>{e(n)}</b><span>{e(d)}</span><i>Open PDF ↗</i></a>' for n, f, d in LIT)
+docs += f'<a class="doc" href="covid-products.html"><img class="cover" src="assets/covers/{COVID_PDF[:-4]}.jpg" alt="" loading="lazy"><b>COVID Products</b><span>Products that eliminate COVID-19 on hard non-porous surfaces.</span><i>View →</i></a>'
 page("literature", "Literature", "Gator Chemical product literature, product maps and linecards, available as PDF downloads.", "literature",
      phead("Literature", "Gator Chemical Literature", "Please click the link below for details of that product. Each document opens as a PDF.", [("Literature", "literature.html")])
      + section(f'<div class="doc-grid">{docs}</div><p class="fine">Looking for a Safety Data Sheet? <a href="sds.html">Search all SDS →</a></p>') + CONTACT_CTA)
@@ -312,7 +330,9 @@ for _r in sorted(TDS, key=lambda r: r["name"].lower()):
     if _r["file"] in _seen: continue
     _seen.add(_r["file"])
     _lines = sorted({x["line"] for x in TDS if x["file"] == _r["file"]})
-    _rows.append(f'<li data-text="{e(_r["name"])} {" ".join(_lines)}"><a href="{F}{_r["file"]}" {NEW}><span><b>{e(_r["name"])}</b><small>{" · ".join(_lines)}</small></span><em>PDF ↗</em></a></li>')
+    _img = f"assets/products/{_r['file'][:-4]}.jpg"
+    _pic = f'<img class="lthumb" src="{_img}" alt="" width="45" height="60" loading="lazy">' if os.path.exists(f"{ROOT}/{_img}") else '<span class="lthumb none"></span>'
+    _rows.append(f'<li data-text="{e(_r["name"])} {" ".join(_lines)}"><a href="{F}{_r["file"]}" {NEW}>{_pic}<span><b>{e(_r["name"])}</b><small>{" · ".join(_lines)}</small></span><em>PDF ↗</em></a></li>')
 page("tds", "Technical Data Sheets", "Technical Data Sheets (TDS) for Gator Chemical products: color, scent, pH, density, flash point, directions for use and packaging.", "tds",
      phead("Product specifications", "Technical Data Sheets", f"Specs, directions for use and packaging for each Gator Chemical product: color, scent, foaming, pH, density and flash point. Type a product name to filter, then tap to open the PDF. For safety information, see our <a href=\"sds.html\">Safety Data Sheets</a>.", [("TDS", "tds.html")],
            f'<div class="sds-search"><input type="search" placeholder="Search e.g. S-32, Hot Shot, floor finish…" aria-label="Search technical data sheets" data-filter="#tdsl" data-count="#tdsc"><span class="sds-count" id="tdsc"></span></div>')
