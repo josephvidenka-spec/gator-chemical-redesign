@@ -194,13 +194,17 @@ def thumb(name):
 def tdsbtn(name, line=None):
     u = tds_for(name, line)
     return f'<a class="sdsbtn tdsbtn" href="{u}" {NEW} title="Technical Data Sheet">TDS <em>PDF ↗</em></a>' if u else ""
+def pname(name, line=None):
+    """Product name; like Gator's own site, it opens the product's Technical Data Sheet."""
+    u = tds_for(name, line)
+    return f'<a class="pname" href="{u}" {NEW} title="Open the {e(name)} Technical Data Sheet"><b>{e(name)}</b></a>' if u else f"<b>{e(name)}</b>"
 def product_list(items, list_id, line=None):
     lis = []
     for it in items:
         txt = it["name"] + " " + it["desc"]
         d = f"<span>{e(it['desc'])}</span>" if it["desc"] else ""
         th = thumb(it["name"])
-        lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt"><b>{e(it["name"])}</b>{d}</div><div class="pbtns">{tdsbtn(it["name"], line)}<a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></div></li>')
+        lis.append(f'<li data-text="{e(txt)}"{' class="has-thumb"' if th else ''}>{th}<div class="ptxt">{pname(it["name"], line)}{d}</div><div class="pbtns">{tdsbtn(it["name"], line)}<a class="sdsbtn" data-sds="{e(it["name"])}">SDS <em>PDF ↗</em></a></div></li>')
     return (f'<div class="pfilter"><input type="search" placeholder="Search {len(items)} products…" aria-label="Search products" data-filter="#{list_id}" data-count="#{list_id}-c"><span class="sds-count" id="{list_id}-c"></span></div>'
             f'<ul class="plist" id="{list_id}">{"".join(lis)}</ul>')
 
@@ -232,7 +236,7 @@ for slug, (line, h1, feats, paras, fine) in CATS.items():
     body = phead(f"{line} · {len(items)} products", h1, "", [("Products", "our-products.html"), (line, f"{slug}.html")],
                  "".join(f'<p class="lede">{p}</p>' for p in paras) + f'<div class="btnrow"><a class="btn pri" href="contact-us.html#form">Contact us for more information</a><a class="btn ghost" href="{FORM}" {NEW}>Request a dispenser install ↗</a></div>')
     if feats: body += section(featured(feats), cls="tight")
-    body += section(f'<h2>All {e(line.lower())} products</h2><p class="lede">Tap <b>TDS</b> for a product\'s Technical Data Sheet (specs, directions and packaging) or <b>SDS</b> for its Safety Data Sheet.</p>' + product_list(items, "plist", line) + (f'<p class="fine">{fine}</p>' if fine else ""), "list")
+    body += section(f'<h2>All {e(line.lower())} products</h2><p class="lede">Tap a product name or <b>TDS</b> for its Technical Data Sheet (specs, directions and packaging), or <b>SDS</b> for its Safety Data Sheet.</p>' + product_list(items, "plist", line) + (f'<p class="fine">{fine}</p>' if fine else ""), "list")
     body += CONTACT_CTA
     page(slug, h1, f"Gator Chemical {line.lower()} products: " + ", ".join(i["name"] for i in items[:8]) + " and more. Manufactured in Sarasota, FL.", "products", body)
 
