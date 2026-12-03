@@ -120,10 +120,10 @@ document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("
     if (!ctx || ctx.state !== "running") return;
     // trackpad-style click: a soft low "thock" (quick falling sine) plus a tiny filtered-noise tap on top
     const t = ctx.currentTime, out = ctx.createGain();
-    out.gain.value = 0.32; out.connect(ctx.destination);
+    out.gain.value = 0.22; out.connect(ctx.destination);
     const body = ctx.createOscillator(), bg = ctx.createGain();
-    body.type = "sine"; body.frequency.setValueAtTime(150, t); body.frequency.exponentialRampToValueAtTime(65, t + .04);
-    bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.45, t + .006); bg.gain.exponentialRampToValueAtTime(0.0001, t + .05);
+    body.type = "sine"; body.frequency.setValueAtTime(175, t); body.frequency.exponentialRampToValueAtTime(80, t + .032);
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.4, t + .005); bg.gain.exponentialRampToValueAtTime(0.0001, t + .04);
     body.connect(bg).connect(out); body.start(t); body.stop(t + .06);
     if (!tick.noise) { const n = ctx.createBuffer(1, ctx.sampleRate * .02, ctx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); tick.noise = n; }
     const tap = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), tg = ctx.createGain();
