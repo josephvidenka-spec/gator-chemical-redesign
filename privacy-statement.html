@@ -607,11 +607,17 @@ document.querySelectorAll("form[data-mailto]").forEach(f => f.addEventListener("
     const now = performance.now(); if (!on || now - last < 70) return; last = now;
     if (navigator.vibrate && matchMedia("(pointer:coarse)").matches) { try { navigator.vibrate(8); } catch (e) {} }
     if (!ctx || ctx.state !== "running") return;
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    o.type = "triangle"; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .035);
-    f.type = "lowpass"; f.frequency.value = 3200;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + .004); g.gain.exponentialRampToValueAtTime(0.0001, t + .05);
-    o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + .06);
+    // trackpad-style click: a soft low "thock" (quick falling sine) plus a tiny filtered-noise tap on top
+    const t = ctx.currentTime, out = ctx.createGain();
+    out.gain.value = 0.55; out.connect(ctx.destination);
+    const body = ctx.createOscillator(), bg = ctx.createGain();
+    body.type = "sine"; body.frequency.setValueAtTime(190, t); body.frequency.exponentialRampToValueAtTime(70, t + .028);
+    bg.gain.setValueAtTime(0.0001, t); bg.gain.exponentialRampToValueAtTime(0.5, t + .002); bg.gain.exponentialRampToValueAtTime(0.0001, t + .03);
+    body.connect(bg).connect(out); body.start(t); body.stop(t + .04);
+    if (!tick.noise) { const n = ctx.createBuffer(1, ctx.sampleRate * .02, ctx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4); tick.noise = n; }
+    const tap = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), tg = ctx.createGain();
+    tap.buffer = tick.noise; bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 1.2; tg.gain.value = 0.22;
+    tap.connect(bp).connect(tg).connect(out); tap.start(t);
   }
   document.addEventListener("pointerover", e => {
     const it = e.target.closest && e.target.closest(ITEMS);
